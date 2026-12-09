@@ -92,14 +92,14 @@ resource "aws_subnet" "privada2" {
 resource "aws_eip" "nat" {
   domain = "vpc"
 
-  tags = { Name = "tcc-eip-nat" }
+  tags = { Name = "tcc-eip-us-east-1a" }
 }
 
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.publica1.id
 
-  tags = { Name = "tcc-nat" }
+  tags = { Name = "tcc-nat-public1-us-east-1a" }
 
   depends_on = [aws_internet_gateway.main]
 }

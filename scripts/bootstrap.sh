@@ -81,7 +81,7 @@ aws s3api put-bucket-encryption --bucket "$BUCKET" \
   '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 
 aws s3api put-bucket-tagging --bucket "$BUCKET" --tagging \
-  'TagSet=[{Key=Projeto,Value=escola-tech},{Key=Ambiente,Value=tcc},{Key=Grupo,Value=grupo-2},{Key=GerenciadoPor,Value=bootstrap}]'
+  'TagSet=[{Key=Projeto,Value=TCC},{Key=Ambiente,Value=tcc},{Key=Grupo,Value=grupo-2},{Key=GerenciadoPor,Value=bootstrap}]'
 
 echo "   versionamento, criptografia e bloqueio publico configurados"
 echo

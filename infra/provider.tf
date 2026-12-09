@@ -22,7 +22,7 @@ provider "aws" {
 locals {
   # Tags sem acento: alguns serviços da AWS recusam caracteres acentuados.
   tags_padrao = {
-    Projeto       = "escola-tech"
+    Projeto       = "TCC"
     Ambiente      = "tcc"
     Grupo         = "grupo-2"
     GerenciadoPor = "terraform"
