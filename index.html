@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escola Tech | Matrículas abertas</title>
+  <meta name="description" content="Escola Tech: cursos online de tecnologia com projetos práticos. Matrículas abertas.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563EB'/%3E%3Cpath d='M18 48 h28 a11 11 0 0 0 1-22 a15 15 0 0 0-29-2 a12 12 0 0 0 0 24 z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Crect x='22' y='37' width='5' height='7' rx='1.5' fill='%23F97316'/%3E%3Crect x='30' y='32' width='5' height='12' rx='1.5' fill='%23F97316'/%3E%3Crect x='38' y='26' width='5' height='18' rx='1.5' fill='%23F97316'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul: #2563EB; --azul-escuro: #1E40AF; --azul-claro: #60A5FA; --azul-gelo: #DBEAFE;
+      --laranja: #F97316; --laranja-escuro: #C2410C;
+      --noite: #070D1A; --noite-2: #0F172A; --noite-3: #16213A; --borda-escura: #24314D;
+      --tinta: #0F172A; --texto: #334155; --suave: #64748B; --suave-escuro: #A5B4CB;
+      --fundo: #F4F6FA; --linha: #E2E8F0; --branco: #FFFFFF;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --display: "Space Grotesk", Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--texto); background: var(--branco); line-height: 1.6; }
+    h1, h2, h3 { font-family: var(--display); color: var(--tinta); line-height: 1.02; margin: 0; }
+    a { color: var(--azul); }
+    a:hover { color: var(--azul-escuro); }
+    :focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 3px; }
+    .container { width: min(1240px, 100% - 40px); margin-inline: auto; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 16px; top: 16px; background: var(--branco); padding: 8px 12px; z-index: 100; }
+    .escuro { background: var(--noite); color: var(--suave-escuro); }
+    .escuro h1, .escuro h2, .escuro h3 { color: var(--branco); }
+    .escuro a { color: var(--azul-claro); }
+
+    /* Barra de aviso */
+    .barra-aviso { background: var(--laranja); color: var(--noite); font: 600 14px Inter, sans-serif; text-align: center; padding: 8px 16px; }
+    .barra-aviso a { color: var(--noite); font-weight: 700; }
+
+    /* Cabeçalho */
+    header { position: sticky; top: 0; z-index: 20; background: rgba(7,13,26,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borda-escura); }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-txt { display: flex; flex-direction: column; font-family: var(--display); }
+    .logo-txt small { font-size: 9px; letter-spacing: 4px; color: #CBD5E1; font-weight: 500; }
+    .logo-txt strong { font-size: 24px; line-height: .9; color: var(--branco); letter-spacing: -1px; }
+    .menu { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+    .menu a { text-decoration: none; color: #E2E8F0; font-weight: 500; font-size: 15px; display: inline-flex; gap: 6px; align-items: baseline; }
+    .menu a span { font: 500 11px var(--mono); color: var(--laranja); }
+    .menu a:hover { color: var(--branco); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 50px; padding: 0 26px; border-radius: 4px; border: 0; cursor: pointer;
+      font: 700 15px var(--display); letter-spacing: .8px; text-transform: uppercase; text-decoration: none;
+      transition: transform .15s ease, background .15s ease, color .15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn.btn-laranja { background: var(--laranja); color: var(--noite); }
+    .btn.btn-laranja:hover { background: #FB923C; color: var(--noite); }
+    .btn.btn-contorno { background: transparent; color: var(--branco); border: 1.5px solid #475569; }
+    .btn.btn-contorno:hover { border-color: var(--branco); color: var(--branco); }
+    .btn.btn-escuro { background: var(--noite); color: var(--branco); }
+    .btn.btn-escuro:hover { background: var(--noite-3); color: var(--branco); }
+    .seta { display: inline-block; transition: transform .15s ease; }
+    .btn:hover .seta, .feature:hover .seta, .curso:hover .seta { transform: translateX(4px); }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 96px 0 88px; }
+    .hero-grade {
+      position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background-image: linear-gradient(var(--borda-escura) 1px, transparent 1px), linear-gradient(90deg, var(--borda-escura) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+    }
+    .hero .container { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 56px; align-items: center; }
+    .rotulo { font: 500 13px var(--mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--laranja); margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+    .rotulo::before { content: ""; width: 28px; height: 2px; background: currentColor; }
+    .hero h1 { font-size: clamp(44px, 7vw, 88px); text-transform: uppercase; letter-spacing: -3px; margin-bottom: 28px; }
+    .hero h1 em { font-style: normal; color: var(--laranja); }
+    .hero p.lead { font-size: 20px; max-width: 560px; margin: 0 0 36px; color: #CBD5E1; }
+    .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+    .fatos { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--borda-escura); list-style: none; padding-left: 0; }
+    .fatos li { font: 500 14px var(--mono); color: #E2E8F0; display: flex; align-items: center; gap: 8px; }
+    .fatos li::before { content: ""; width: 8px; height: 8px; background: var(--laranja); }
+    .hero-arte { position: relative; aspect-ratio: 1 / 1; max-width: 480px; width: 100%; justify-self: center; }
+    .hero-arte svg { width: 100%; height: 100%; }
+    .chip-flutuante {
+      position: absolute; background: var(--noite-3); border: 1px solid var(--borda-escura); border-radius: 6px;
+      padding: 10px 14px; font: 500 13px var(--mono); color: #E2E8F0; display: flex; gap: 8px; align-items: center;
+    }
+    .chip-flutuante b { color: var(--laranja); font-weight: 500; }
+
+    /* Faixa rolando */
+    .faixa { background: var(--laranja); overflow: hidden; border-block: 1px solid var(--laranja-escuro); }
+    .faixa-trilho { display: flex; width: max-content; animation: rolar 32s linear infinite; }
+    .faixa-trilho span { font: 700 26px var(--display); text-transform: uppercase; letter-spacing: -.5px; color: var(--noite); padding: 16px 0; white-space: nowrap; }
+    .faixa-trilho span::after { content: "✦"; margin: 0 28px; font-size: 18px; vertical-align: middle; }
+    @keyframes rolar { to { transform: translateX(-50%); } }
+
+    /* Seções */
+    section { padding: 104px 0; }
+    .cabecalho-secao { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 56px; }
+    .cabecalho-secao h2 { font-size: clamp(36px, 5vw, 64px); text-transform: uppercase; letter-spacing: -2px; max-width: 760px; }
+    .cabecalho-secao p { max-width: 420px; margin: 0; font-size: 17px; }
+    .num { font: 500 13px var(--mono); color: var(--laranja-escuro); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; display: block; }
+    .escuro .num { color: var(--laranja); }
+
+    /* Jornada */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); border-top: 1px solid var(--linha); border-left: 1px solid var(--linha); }
+    .feature { padding: 32px 28px 36px; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha); display: flex; flex-direction: column; gap: 12px; transition: background .2s ease; }
+    .feature:hover { background: var(--fundo); }
+    .feature small { font: 500 12px var(--mono); color: var(--suave); text-transform: uppercase; letter-spacing: 1px; }
+    .feature h3 { font-size: 24px; letter-spacing: -.5px; }
+    .feature p { margin: 0; }
+    .feature .seta { color: var(--azul); font-size: 22px; margin-top: auto; padding-top: 8px; }
+
+    /* Cursos */
+    .resumo-cursos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--borda-escura); border: 1px solid var(--borda-escura); margin-bottom: 40px; }
+    .resumo-cursos div { background: var(--noite); padding: 22px 24px; }
+    .resumo-cursos strong { display: block; font: 700 30px var(--display); color: var(--branco); letter-spacing: -1px; }
+    .resumo-cursos span { font-size: 14px; }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filtro {
+      min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--borda-escura);
+      background: transparent; color: #E2E8F0; font: 500 14px var(--mono); cursor: pointer;
+    }
+    .filtro:hover { border-color: var(--azul-claro); }
+    .filtro[aria-pressed="true"] { background: var(--branco); color: var(--noite); border-color: var(--branco); }
+    .cursos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .curso {
+      background: var(--noite-2); border: 1px solid var(--borda-escura); border-radius: 8px; padding: 28px;
+      display: flex; flex-direction: column; gap: 14px; transition: border-color .2s ease, transform .2s ease;
+    }
+    .curso:hover { border-color: var(--laranja); transform: translateY(-3px); }
+    .curso-topo { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .area { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: 1px; color: var(--azul-claro); }
+    .novo { font: 700 11px var(--display); text-transform: uppercase; letter-spacing: 1px; background: var(--laranja); color: var(--noite); padding: 4px 8px; border-radius: 3px; }
+    .curso h3 { font-size: 28px; letter-spacing: -.8px; }
+    .curso p { margin: 0; color: #CBD5E1; }
+    .curso-ficha { display: flex; gap: 8px 20px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--suave-escuro); padding-top: 14px; border-top: 1px solid var(--borda-escura); margin-top: auto; }
+    .curso-ficha b { color: var(--branco); font-weight: 500; }
+    .curso-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+    .curso-acoes .btn { min-height: 46px; padding: 0 18px; font-size: 13px; }
+
+    /* Como funciona */
+    .passos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px 32px; }
+    .passo { border-top: 2px solid var(--tinta); padding-top: 24px; }
+    .passo .n { font: 700 56px var(--display); color: var(--azul); letter-spacing: -2px; line-height: 1; display: block; margin-bottom: 16px; }
+    .passo h3 { font-size: 22px; margin-bottom: 8px; }
+    .passo p { margin: 0; }
+
+    /* Matrícula */
+    .matricula .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 56px; align-items: start; }
+    .matricula h2 { font-size: clamp(36px, 5vw, 60px); text-transform: uppercase; letter-spacing: -2px; margin-bottom: 20px; }
+    .lista-beneficios { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+    .lista-beneficios li { display: flex; gap: 12px; align-items: flex-start; color: #E2E8F0; }
+    .lista-beneficios li::before { content: "→"; color: var(--laranja); font-weight: 700; }
+    .form-box { background: var(--branco); border-radius: 8px; padding: 36px; color: var(--texto); }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .campo { display: flex; flex-direction: column; gap: 6px; }
+    .campo.inteiro { grid-column: 1 / -1; }
+    label { font-weight: 600; color: var(--tinta); font-size: 14px; }
+    input, select { min-height: 50px; padding: 10px 14px; border: 1.5px solid #CBD5E1; border-radius: 4px; font: 16px Inter, sans-serif; color: var(--tinta); background: var(--branco); }
+    input:focus, select:focus { border-color: var(--azul); }
+    .checkbox { flex-direction: row; align-items: flex-start; gap: 10px; }
+    .checkbox input { min-height: auto; width: 20px; height: 20px; margin-top: 2px; }
+    .checkbox label { font-weight: 400; color: var(--texto); }
+    .erro { color: #B91C1C; font-size: 13px; min-height: 1em; }
+    .form-rodape { margin-top: 24px; }
+    .form-rodape .btn { width: 100%; }
+    .sucesso { display: none; margin-top: 20px; padding: 16px; border-radius: 4px; background: #DCFCE7; color: #14532D; font-weight: 500; }
+    .sucesso.visivel { display: block; }
+
+    /* FAQ */
+    .faq { max-width: 900px; }
+    details { border-bottom: 1px solid var(--linha); padding: 24px 0; }
+    details:first-child { border-top: 1px solid var(--linha); }
+    summary { cursor: pointer; font: 700 22px var(--display); letter-spacing: -.5px; color: var(--tinta); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--laranja-escuro); font-size: 28px; line-height: .8; }
+    details[open] summary::after { content: "–"; }
+    details p { margin: 14px 0 0; max-width: 760px; font-size: 17px; }
+
+    /* CTA final */
+    .cta-final { background: var(--azul); padding: 96px 0; }
+    .cta-final .container { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .cta-final h2 { color: var(--branco); font-size: clamp(40px, 6vw, 80px); text-transform: uppercase; letter-spacing: -3px; max-width: 900px; }
+    .cta-final h2 em { font-style: normal; color: var(--noite); }
+
+    /* Rodapé */
+    footer { padding: 64px 0 32px; }
+    .rodape-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--borda-escura); }
+    footer h3 { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: 1.5px; color: var(--suave-escuro); margin-bottom: 16px; }
+    footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    footer ul a { color: #E2E8F0; text-decoration: none; }
+    footer ul a:hover { color: var(--laranja); }
+    .rodape-base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 24px; font-size: 14px; }
+
+    /* Botão flutuante */
+    .flutuante {
+      position: fixed; right: 20px; bottom: 20px; z-index: 30; box-shadow: 0 10px 30px rgba(7,13,26,.35);
+      border-radius: 999px; min-height: 54px;
+    }
+
+    /* Popup de curso */
+    dialog { width: min(880px, 100% - 24px); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 8px; color: var(--texto); box-shadow: 0 24px 64px rgba(7,13,26,.5); }
+    dialog::backdrop { background: rgba(7,13,26,.75); backdrop-filter: blur(3px); }
+    .modal-topo { position: sticky; top: 0; z-index: 1; background: var(--noite); color: #CBD5E1; padding: 32px 36px 28px; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; border-bottom: 3px solid var(--laranja); }
+    .modal-topo .area { display: block; margin-bottom: 10px; }
+    .modal-topo h2 { color: var(--branco); font-size: 36px; text-transform: uppercase; letter-spacing: -1px; margin-bottom: 10px; }
+    .modal-topo p { margin: 0; }
+    .fechar { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255,255,255,.12); color: var(--branco); font-size: 24px; line-height: 1; }
+    .fechar:hover { background: rgba(255,255,255,.22); }
+    .modal-corpo { padding: 32px 36px 36px; }
+    .ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--linha); border: 1px solid var(--linha); margin-bottom: 32px; }
+    .ficha div { background: var(--branco); padding: 14px 16px; }
+    .ficha span { display: block; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 1px; color: var(--suave); }
+    .ficha strong { color: var(--tinta); font: 700 17px var(--display); }
+    .modal-corpo h3 { font: 500 13px var(--mono); text-transform: uppercase; letter-spacing: 1.5px; color: var(--laranja-escuro); margin: 32px 0 14px; }
+    .modal-corpo h3:first-of-type { margin-top: 0; }
+    .modulos { list-style: none; margin: 0; padding: 0; counter-reset: mod; border-top: 1px solid var(--linha); }
+    .modulos li { counter-increment: mod; position: relative; padding: 16px 0 16px 64px; border-bottom: 1px solid var(--linha); }
+    .modulos li::before { content: counter(mod, decimal-leading-zero); position: absolute; left: 0; top: 14px; font: 700 24px var(--display); color: var(--azul); }
+    .modulos strong { display: block; color: var(--tinta); font: 700 18px var(--display); margin-bottom: 2px; }
+    .modulos p { margin: 0; font-size: 15px; }
+    .lista-check { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+    .ferramentas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ferramentas span { font: 500 13px var(--mono); background: var(--noite); color: #E2E8F0; padding: 6px 10px; border-radius: 4px; }
+    .destaque { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 4px; padding: 18px 20px; }
+    .destaque p { margin: 0; }
+    .modal-acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+    .modal-acoes .btn-contorno { color: var(--tinta); border-color: #CBD5E1; }
+    .modal-acoes .btn-contorno:hover { color: var(--tinta); border-color: var(--tinta); }
+    body.modal-aberto { overflow: hidden; }
+
+    @media (max-width: 900px) { .menu { display: none; } }
+    @media (max-width: 640px) {
+      .hero { padding: 56px 0 64px; }
+      section { padding: 72px 0; }
+      .form-box { padding: 24px; }
+      .cursos-grade { grid-template-columns: 1fr; }
+      .nav .btn { display: none; }
+      .modal-topo, .modal-corpo { padding-left: 22px; padding-right: 22px; }
+      .chip-flutuante { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .faixa-trilho { animation: none; }
+      .btn, .curso, .seta { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="barra-aviso">Matrículas abertas · Próxima turma: março/2027 · <a href="#matricula">Garanta sua vaga</a></div>
+
+  <header>
+    <div class="container nav">
+      <a class="logo" href="#" aria-label="Escola Tech, página inicial">
+        <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M18 48 h28 a11 11 0 0 0 1-22 a15 15 0 0 0-29-2 a12 12 0 0 0 0 24 z" fill="none" stroke="#60A5FA" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="22" y="37" width="5" height="7" rx="1.5" fill="#FB923C"/>
+          <rect x="30" y="32" width="5" height="12" rx="1.5" fill="#FB923C"/>
+          <rect x="38" y="26" width="5" height="18" rx="1.5" fill="#FB923C"/>
+        </svg>
+        <span class="logo-txt"><small>ESCOLA</small><strong>Tech</strong></span>
+      </a>
+      <nav aria-label="Principal">
+        <ul class="menu">
+          <li><a href="#jornada"><span>01</span>Jornada</a></li>
+          <li><a href="#cursos"><span>02</span>Cursos</a></li>
+          <li><a href="#como-funciona"><span>03</span>Como funciona</a></li>
+          <li><a href="#matricula"><span>04</span>Matrícula</a></li>
+          <li><a href="#duvidas"><span>05</span>Dúvidas</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-laranja" href="#matricula">Inscreva-se</a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERO -->
+    <section class="hero escuro">
+      <div class="hero-grade" aria-hidden="true"></div>
+      <div class="container">
+        <div>
+          <span class="rotulo">Cursos online de tecnologia</span>
+          <h1>Tecnologia se aprende <em>na prática.</em></h1>
+          <p class="lead">Cloud, desenvolvimento, dados, segurança e IA com projetos reais, professores do mercado e certificado. Escolha sua trilha e comece na próxima turma.</p>
+          <div class="acoes">
+            <a class="btn btn-laranja" href="#matricula">Garantir minha vaga <span class="seta" aria-hidden="true">→</span></a>
+            <a class="btn btn-contorno" href="#cursos">Ver cursos</a>
+          </div>
+          <ul class="fatos">
+            <li>100% online</li>
+            <li>Projetos práticos</li>
+            <li>Laboratórios na nuvem</li>
+            <li>Certificado</li>
+          </ul>
+        </div>
+        <div class="hero-arte" aria-hidden="true">
+          <svg viewBox="0 0 400 400" fill="none">
+            <circle cx="200" cy="200" r="190" stroke="#24314D" stroke-width="1"/>
+            <circle cx="200" cy="200" r="140" stroke="#24314D" stroke-width="1" stroke-dasharray="4 8"/>
+            <circle cx="200" cy="200" r="90" stroke="#24314D" stroke-width="1"/>
+            <line x1="10" y1="200" x2="390" y2="200" stroke="#24314D"/>
+            <line x1="200" y1="10" x2="200" y2="390" stroke="#24314D"/>
+            <g transform="translate(88 88) scale(3.5)">
+              <path d="M18 48 h28 a11 11 0 0 0 1-22 a15 15 0 0 0-29-2 a12 12 0 0 0 0 24 z" stroke="#60A5FA" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="22" y="37" width="5" height="7" rx="1.5" fill="#F97316"/>
+              <rect x="30" y="32" width="5" height="12" rx="1.5" fill="#F97316"/>
+              <rect x="38" y="26" width="5" height="18" rx="1.5" fill="#F97316"/>
+            </g>
+            <circle cx="390" cy="200" r="5" fill="#F97316"/>
+            <circle cx="200" cy="10" r="5" fill="#60A5FA"/>
+            <circle cx="59" cy="99" r="4" fill="#60A5FA"/>
+          </svg>
+          <div class="chip-flutuante" style="top: 12%; left: -4%"><b>$</b> deploy --multi-az</div>
+          <div class="chip-flutuante" style="bottom: 14%; right: -2%"><b>●</b> 200 OK · /health</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA -->
+    <div class="faixa" aria-hidden="true">
+      <div class="faixa-trilho">
+        <span>Cloud</span><span>Desenvolvimento</span><span>Dados</span><span>DevOps</span><span>Segurança</span><span>Inteligência Artificial</span>
+        <span>Cloud</span><span>Desenvolvimento</span><span>Dados</span><span>DevOps</span><span>Segurança</span><span>Inteligência Artificial</span>
+      </div>
+    </div>
+
+    <!-- 01 JORNADA -->
+    <section id="jornada">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <div>
+            <span class="num">01 / Jornada</span>
+            <h2>Sua jornada, no seu ritmo</h2>
+          </div>
+          <p>Tudo o que você precisa para sair do zero e chegar ao mercado com portfólio, e não só com teoria.</p>
+        </div>
+        <div class="features">
+          <div class="feature"><small>Aulas</small><h3>Ao vivo e gravadas</h3><p>Participe ao vivo ou assista depois, quantas vezes precisar.</p><span class="seta" aria-hidden="true">→</span></div>
+          <div class="feature"><small>Prática</small><h3>Projetos reais</h3><p>Cada curso termina com um projeto que entra direto no seu portfólio.</p><span class="seta" aria-hidden="true">→</span></div>
+          <div class="feature"><small>Laboratórios</small><h3>Ambientes na nuvem</h3><p>Pratique em ambientes de verdade, sem precisar instalar nada pesado.</p><span class="seta" aria-hidden="true">→</span></div>
+          <div class="feature"><small>Comunidade</small><h3>Networking</h3><p>Troque experiências com alunos, professores e profissionais da área.</p><span class="seta" aria-hidden="true">→</span></div>
+          <div class="feature"><small>Mentoria</small><h3>Acompanhamento</h3><p>Tire dúvidas com mentores e receba feedback sobre seus projetos.</p><span class="seta" aria-hidden="true">→</span></div>
+          <div class="feature"><small>Carreira</small><h3>Preparação para certificações</h3><p>Conteúdo alinhado às principais certificações do mercado.</p><span class="seta" aria-hidden="true">→</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 CURSOS -->
+    <section id="cursos" class="escuro">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <div>
+            <span class="num">02 / Cursos</span>
+            <h2>Escolha sua trilha</h2>
+          </div>
+          <p>Cursos organizados por área, do iniciante ao avançado. Clique em “Detalhes” para ver o conteúdo técnico completo.</p>
+        </div>
+        <div class="resumo-cursos">
+          <div><strong id="total-cursos">6</strong><span>cursos disponíveis</span></div>
+          <div><strong>4</strong><span>áreas de conhecimento</span></div>
+          <div><strong>100%</strong><span>online</span></div>
+          <div><strong>Mar/27</strong><span>próxima turma</span></div>
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar cursos por área">
+          <button class="filtro" type="button" data-area="todos" aria-pressed="true">Todos</button>
+          <button class="filtro" type="button" data-area="cloud" aria-pressed="false">Cloud &amp; Infra</button>
+          <button class="filtro" type="button" data-area="dev" aria-pressed="false">Dev</button>
+          <button class="filtro" type="button" data-area="dados" aria-pressed="false">Dados &amp; IA</button>
+          <button class="filtro" type="button" data-area="seg" aria-pressed="false">Segurança</button>
+        </div>
+        <div class="cursos-grade" id="cursos-grade" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 03 COMO FUNCIONA -->
+    <section id="como-funciona" style="background: var(--fundo)">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <div>
+            <span class="num">03 / Como funciona</span>
+            <h2>Da inscrição ao certificado</h2>
+          </div>
+        </div>
+        <div class="passos">
+          <div class="passo"><span class="n">01</span><h3>Escolha seu curso</h3><p>Compare as trilhas e veja o conteúdo técnico de cada uma.</p></div>
+          <div class="passo"><span class="n">02</span><h3>Faça sua matrícula</h3><p>Preencha o formulário. Leva menos de um minuto.</p></div>
+          <div class="passo"><span class="n">03</span><h3>Receba a confirmação</h3><p>Enviamos por e-mail os dados da turma e o acesso à plataforma.</p></div>
+          <div class="passo"><span class="n">04</span><h3>Estude e conquiste</h3><p>Aulas, laboratórios, projeto final e certificado.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 MATRÍCULA -->
+    <section id="matricula" class="matricula escuro">
+      <div class="container">
+        <div>
+          <span class="num">04 / Matrícula</span>
+          <h2>Garanta sua vaga</h2>
+          <p style="font-size: 18px; margin: 0">Preencha seus dados e nossa equipe entra em contato com os próximos passos.</p>
+          <ul class="lista-beneficios">
+            <li>Acesso às aulas ao vivo e às gravações</li>
+            <li>Laboratórios práticos na nuvem</li>
+            <li>Projeto final para o seu portfólio</li>
+            <li>Certificado de conclusão</li>
+          </ul>
+        </div>
+        <div class="form-box">
+          <form id="form-matricula" novalidate>
+            <div class="campos">
+              <div class="campo inteiro">
+                <label for="nome">Nome completo</label>
+                <input id="nome" name="nome" type="text" autocomplete="name" required>
+                <span class="erro" id="erro-nome" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+                <span class="erro" id="erro-email" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="telefone">Celular (WhatsApp)</label>
+                <input id="telefone" name="telefone" type="tel" autocomplete="tel" placeholder="(11) 90000-0000" required>
+                <span class="erro" id="erro-telefone" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="curso">Curso</label>
+                <select id="curso" name="curso" required>
+                  <option value="">Selecione</option>
+                  <option>Fundamentos de Cloud</option>
+                  <option>Desenvolvimento Web</option>
+                  <option>Python para Dados</option>
+                  <option>DevOps e CI/CD</option>
+                  <option>Segurança em Nuvem</option>
+                  <option>Inteligência Artificial</option>
+                </select>
+                <span class="erro" id="erro-curso" aria-live="polite"></span>
+              </div>
+              <div class="campo">
+                <label for="turno">Turno preferido</label>
+                <select id="turno" name="turno" required>
+                  <option value="">Selecione</option>
+                  <option>Manhã</option>
+                  <option>Tarde</option>
+                  <option>Noite</option>
+                </select>
+                <span class="erro" id="erro-turno" aria-live="polite"></span>
+              </div>
+              <div class="campo inteiro checkbox">
+                <input id="lgpd" name="lgpd" type="checkbox" required>
+                <label for="lgpd">Autorizo o uso dos meus dados para contato sobre a matrícula, conforme a LGPD.</label>
+              </div>
+              <span class="erro" id="erro-lgpd" aria-live="polite"></span>
+            </div>
+            <div class="form-rodape">
+              <button class="btn btn-laranja" type="submit">Enviar matrícula <span class="seta" aria-hidden="true">→</span></button>
+            </div>
+            <div class="sucesso" id="sucesso" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 FAQ -->
+    <section id="duvidas">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <div>
+            <span class="num">05 / Dúvidas</span>
+            <h2>Perguntas frequentes</h2>
+          </div>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Os cursos são 100% online?</summary>
+            <p>Sim. As aulas ao vivo ficam gravadas e você acessa tudo pelo computador ou pelo celular.</p>
+          </details>
+          <details>
+            <summary>Preciso ter experiência na área?</summary>
+            <p>Não. Temos trilhas para iniciantes, e cada curso informa os pré-requisitos em “Detalhes”.</p>
+          </details>
+          <details>
+            <summary>Recebo certificado?</summary>
+            <p>Sim. Ao concluir as aulas e o projeto final, você recebe o certificado de conclusão.</p>
+          </details>
+          <details>
+            <summary>Como recebo a confirmação da matrícula?</summary>
+            <p>Depois do envio do formulário, nossa equipe entra em contato por e-mail ou WhatsApp com os próximos passos.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="cta-final">
+      <div class="container">
+        <h2>O próximo passo da sua carreira <em>começa na nuvem.</em></h2>
+        <a class="btn btn-escuro" href="#matricula">Inscreva-se <span class="seta" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="escuro">
+    <div class="container">
+      <div class="rodape-grade">
+        <div>
+          <a class="logo" href="#" aria-label="Escola Tech, voltar ao topo">
+            <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M18 48 h28 a11 11 0 0 0 1-22 a15 15 0 0 0-29-2 a12 12 0 0 0 0 24 z" fill="none" stroke="#60A5FA" stroke-width="4" stroke-linejoin="round"/>
+              <rect x="22" y="37" width="5" height="7" rx="1.5" fill="#FB923C"/>
+              <rect x="30" y="32" width="5" height="12" rx="1.5" fill="#FB923C"/>
+              <rect x="38" y="26" width="5" height="18" rx="1.5" fill="#FB923C"/>
+            </svg>
+            <span class="logo-txt"><small>ESCOLA</small><strong>Tech</strong></span>
+          </a>
+          <p style="margin: 16px 0 0; max-width: 280px">Cursos online de tecnologia com foco em prática e carreira.</p>
+        </div>
+        <div>
+          <h3>Navegação</h3>
+          <ul>
+            <li><a href="#jornada">Jornada</a></li>
+            <li><a href="#cursos">Cursos</a></li>
+            <li><a href="#como-funciona">Como funciona</a></li>
+            <li><a href="#duvidas">Dúvidas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Projeto (TCC)</h3>
+          <ul>
+            <li><a href="health/">/health</a></li>
+            <li><a href="admin/demo/">Painel de demonstração</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="rodape-base">
+        <span>© <span id="ano"></span> Escola Tech</span>
+        <span>Protótipo acadêmico: TCC Escola da Nuvem, Grupo 2</span>
+      </div>
+    </div>
+  </footer>
+
+  <a class="btn btn-laranja flutuante" href="#matricula">Inscreva-se</a>
+
+  <dialog id="modal-curso" aria-labelledby="modal-titulo">
+    <div class="modal-topo">
+      <div>
+        <span class="area" id="modal-area"></span>
+        <h2 id="modal-titulo"></h2>
+        <p id="modal-resumo"></p>
+      </div>
+      <button class="fechar" type="button" aria-label="Fechar detalhes do curso">×</button>
+    </div>
+    <div class="modal-corpo" id="modal-corpo"></div>
+  </dialog>
+
+  <script>
+    document.getElementById("ano").textContent = new Date().getFullYear();
+
+    const CURSOS = {
+      "Fundamentos de Cloud": {
+        resumo: "Da teoria ao primeiro ambiente resiliente na AWS: rede, computação, armazenamento, segurança e custos.",
+        nivel: "Iniciante", carga: "60 horas", duracao: "10 semanas", formato: "Ao vivo + gravado",
+        prereq: ["Lógica de programação básica", "Noções de redes (IP, DNS, HTTP) desejáveis"],
+        modulos: [
+          ["Conceitos de nuvem", "IaaS, PaaS e SaaS; regiões, Availability Zones e edge locations; pilares do AWS Well-Architected Framework."],
+          ["Identidade e acesso (IAM)", "Usuários, grupos, roles e policies em JSON; MFA; princípio do menor privilégio."],
+          ["Redes com Amazon VPC", "CIDR, subnets públicas e privadas, route tables, Internet Gateway, NAT Gateway, Security Groups e NACLs."],
+          ["Computação com Amazon EC2", "Tipos de instância, AMIs, Launch Templates, user data e acesso via SSM Session Manager."],
+          ["Alta disponibilidade e elasticidade", "Application Load Balancer, target groups, health checks, Auto Scaling Group e políticas de target tracking e agendadas."],
+          ["Armazenamento", "Amazon S3 (classes, versionamento, lifecycle), EBS e snapshots."],
+          ["Monitoramento e custos", "Métricas e alarmes no CloudWatch, AWS Budgets e estimativas no AWS Pricing Calculator."]
+        ],
+        ferramentas: ["AWS Console", "AWS CLI", "CloudShell", "CloudWatch", "Pricing Calculator"],
+        projeto: "Publicar um site em EC2 com Auto Scaling atrás de um ALB, distribuído em 2 AZs, com alarmes de CPU e estimativa de custo mensal.",
+        cert: "Preparatório para AWS Certified Cloud Practitioner (CLF-C02)."
+      },
+      "Desenvolvimento Web": {
+        resumo: "Front-end moderno: do HTML semântico ao consumo de APIs, com acessibilidade e deploy.",
+        nivel: "Iniciante", carga: "80 horas", duracao: "12 semanas", formato: "Ao vivo + gravado",
+        prereq: ["Nenhum: começamos do zero", "Familiaridade com computador e navegador"],
+        modulos: [
+          ["HTML5 semântico", "Estrutura de documentos, formulários, SEO on-page e metadados."],
+          ["CSS moderno", "Box model, Flexbox, Grid, variáveis CSS, unidades relativas e design responsivo (mobile-first)."],
+          ["JavaScript ES6+", "Tipos, funções, arrays e objetos, módulos, manipulação do DOM e eventos."],
+          ["Assíncrono e APIs", "Promises, async/await, Fetch API, JSON e consumo de APIs REST; tratamento de erros."],
+          ["Acessibilidade e performance", "WCAG 2.2, ARIA, navegação por teclado, contraste; Lighthouse e Core Web Vitals."],
+          ["Versionamento e deploy", "Git e GitHub (branches, pull requests), GitHub Pages e hospedagem estática no S3 + CloudFront."]
+        ],
+        ferramentas: ["VS Code", "Git", "GitHub", "Chrome DevTools", "Lighthouse"],
+        projeto: "Landing page responsiva e acessível com formulário integrado a uma API REST, publicada com deploy automático.",
+        cert: "Certificado de conclusão Escola Tech."
+      },
+      "Python para Dados": {
+        resumo: "Python aplicado a automação e análise de dados, do script ao relatório.",
+        nivel: "Intermediário", carga: "72 horas", duracao: "10 semanas", formato: "Ao vivo + gravado",
+        prereq: ["Lógica de programação", "Noções de planilhas"],
+        modulos: [
+          ["Fundamentos de Python", "Tipos, estruturas de dados, funções, exceções, ambientes virtuais (venv) e pip."],
+          ["Manipulação de arquivos", "CSV, JSON e Excel; expressões regulares; automação de tarefas."],
+          ["NumPy e pandas", "DataFrames, limpeza, joins, agregações (groupby) e séries temporais."],
+          ["Visualização", "matplotlib e seaborn; boas práticas para gráficos legíveis."],
+          ["SQL e bancos de dados", "SELECT, JOIN e GROUP BY; integração com SQLite e PostgreSQL."],
+          ["APIs e nuvem", "requests, consumo de APIs; boto3 para ler e gravar dados no Amazon S3."]
+        ],
+        ferramentas: ["Python 3", "Jupyter", "pandas", "NumPy", "matplotlib", "boto3"],
+        projeto: "Pipeline ETL que coleta dados de uma API, trata com pandas, grava no S3 e gera um relatório com gráficos.",
+        cert: "Certificado de conclusão Escola Tech."
+      },
+      "DevOps e CI/CD": {
+        resumo: "Automação ponta a ponta: contêineres, pipelines, infraestrutura como código e observabilidade.",
+        nivel: "Intermediário", carga: "80 horas", duracao: "12 semanas", formato: "Ao vivo + gravado",
+        prereq: ["Linux básico (terminal)", "Git", "Recomendado: Fundamentos de Cloud"],
+        modulos: [
+          ["Cultura DevOps e Linux", "Princípios CALMS, shell script, permissões, processos e systemd."],
+          ["Contêineres", "Docker, Dockerfile multi-stage, Docker Compose e registros de imagem (Amazon ECR)."],
+          ["Integração contínua", "GitHub Actions: workflows, jobs, testes automatizados, cache e secrets."],
+          ["Entrega contínua", "Estratégias de deploy (rolling, blue/green, canary) e rollback."],
+          ["Infraestrutura como código", "Terraform (providers, state remoto, módulos) e AWS CloudFormation."],
+          ["Observabilidade", "Logs, métricas e traces; CloudWatch Logs, dashboards e alarmes; noções de SLI e SLO."]
+        ],
+        ferramentas: ["Docker", "GitHub Actions", "Terraform", "CloudFormation", "Amazon ECR", "CloudWatch"],
+        projeto: "Pipeline que testa a aplicação, gera a imagem Docker e provisiona e atualiza a infraestrutura na AWS via Terraform a cada push.",
+        cert: "Base para AWS Certified DevOps Engineer – Professional."
+      },
+      "Segurança em Nuvem": {
+        resumo: "Proteção de identidades, redes e dados na AWS, com detecção de ameaças e conformidade.",
+        nivel: "Intermediário", carga: "60 horas", duracao: "10 semanas", formato: "Ao vivo + gravado",
+        prereq: ["Fundamentos de Cloud ou experiência equivalente", "Noções de redes TCP/IP"],
+        modulos: [
+          ["Responsabilidade compartilhada", "O que é da AWS e o que é do cliente; frameworks de segurança e LGPD."],
+          ["IAM avançado", "Policies com conditions, roles entre contas, STS, permission boundaries e IAM Access Analyzer."],
+          ["Segurança de rede", "Security Groups vs NACLs, VPC endpoints, VPC Flow Logs, AWS WAF e Shield."],
+          ["Proteção de dados", "Criptografia em repouso e em trânsito, AWS KMS, ACM/TLS e Secrets Manager."],
+          ["Detecção e resposta", "CloudTrail, GuardDuty, Security Hub, AWS Config e playbooks de resposta a incidentes."],
+          ["Backup e recuperação", "AWS Backup, RPO e RTO, estratégias de disaster recovery."]
+        ],
+        ferramentas: ["IAM", "KMS", "WAF", "GuardDuty", "CloudTrail", "Security Hub"],
+        projeto: "Hardening de uma aplicação web na AWS: revisão de IAM, segmentação de rede, WAF, criptografia e relatório de riscos.",
+        cert: "Base para AWS Certified Security – Specialty."
+      },
+      "Inteligência Artificial": {
+        resumo: "Machine learning e IA generativa aplicados a problemas reais de negócio.",
+        nivel: "Avançado", carga: "80 horas", duracao: "12 semanas", formato: "Ao vivo + gravado",
+        prereq: ["Python para Dados ou experiência equivalente", "Estatística básica"],
+        modulos: [
+          ["Fundamentos de ML", "Aprendizado supervisionado e não supervisionado, overfitting, validação cruzada."],
+          ["Modelos clássicos", "Regressão, árvores, random forest e k-means com scikit-learn."],
+          ["Avaliação de modelos", "Acurácia, precisão, recall, F1, matriz de confusão e curva ROC."],
+          ["Redes neurais", "Perceptron, backpropagation e noções de deep learning."],
+          ["IA generativa e LLMs", "Engenharia de prompt, embeddings, RAG (retrieval-augmented generation) e avaliação de respostas."],
+          ["IA na nuvem e ética", "Amazon Bedrock e SageMaker; custos, privacidade, vieses e uso responsável."]
+        ],
+        ferramentas: ["Python", "scikit-learn", "Jupyter", "Amazon Bedrock", "SageMaker"],
+        projeto: "Assistente com RAG que responde perguntas sobre documentos da empresa, com avaliação de qualidade e estimativa de custo.",
+        cert: "Base para AWS Certified AI Practitioner."
+      }
+    };
+
+    const META = {
+      "Fundamentos de Cloud":    { area: "cloud", areaNome: "Cloud & Infra", novo: false },
+      "DevOps e CI/CD":          { area: "cloud", areaNome: "Cloud & Infra", novo: false },
+      "Desenvolvimento Web":     { area: "dev",   areaNome: "Dev",           novo: false },
+      "Python para Dados":       { area: "dados", areaNome: "Dados & IA",    novo: false },
+      "Inteligência Artificial": { area: "dados", areaNome: "Dados & IA",    novo: true  },
+      "Segurança em Nuvem":      { area: "seg",   areaNome: "Segurança",     novo: true  }
+    };
+
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    /* ===== Catálogo de cursos ===== */
+    const grade = document.getElementById("cursos-grade");
+    function renderCursos(area) {
+      const nomes = Object.keys(CURSOS).filter(n => area === "todos" || META[n].area === area);
+      grade.innerHTML = nomes.map(n => {
+        const c = CURSOS[n], m = META[n];
+        return '<article class="curso">' +
+          '<div class="curso-topo"><span class="area">' + esc(m.areaNome) + '</span>' + (m.novo ? '<span class="novo">Novo</span>' : '') + '</div>' +
+          '<h3>' + esc(n) + '</h3>' +
+          '<p>' + esc(c.resumo) + '</p>' +
+          '<div class="curso-ficha"><span>Nível <b>' + esc(c.nivel) + '</b></span><span><b>' + esc(c.carga) + '</b></span><span>Próxima turma <b>mar/27</b></span></div>' +
+          '<div class="curso-acoes">' +
+            '<button class="btn btn-contorno" type="button" data-detalhes="' + esc(n) + '" aria-haspopup="dialog">Detalhes</button>' +
+            '<button class="btn btn-laranja" type="button" data-inscrever="' + esc(n) + '">Inscreva-se <span class="seta" aria-hidden="true">→</span></button>' +
+          '</div>' +
+        '</article>';
+      }).join("");
+    }
+    renderCursos("todos");
+
+    document.querySelectorAll(".filtro").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".filtro").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      renderCursos(b.dataset.area);
+    }));
+
+    grade.addEventListener("click", (e) => {
+      const det = e.target.closest("[data-detalhes]");
+      const ins = e.target.closest("[data-inscrever]");
+      if (det) abrirCurso(det.dataset.detalhes, det);
+      if (ins) irParaMatricula(ins.dataset.inscrever);
+    });
+
+    function irParaMatricula(nome) {
+      document.getElementById("curso").value = nome;
+      document.getElementById("matricula").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("nome").focus({ preventScroll: true }), 500);
+    }
+
+    /* ===== Popup de detalhes ===== */
+    const modal = document.getElementById("modal-curso");
+    let ultimoBotao = null;
+
+    function abrirCurso(nome, botao) {
+      const c = CURSOS[nome];
+      if (!c) return;
+      ultimoBotao = botao;
+      document.getElementById("modal-area").textContent = META[nome].areaNome;
+      document.getElementById("modal-titulo").textContent = nome;
+      document.getElementById("modal-resumo").textContent = c.resumo;
+      document.getElementById("modal-corpo").innerHTML =
+        '<div class="ficha">' +
+          '<div><span>Nível</span><strong>' + esc(c.nivel) + '</strong></div>' +
+          '<div><span>Carga horária</span><strong>' + esc(c.carga) + '</strong></div>' +
+          '<div><span>Duração</span><strong>' + esc(c.duracao) + '</strong></div>' +
+          '<div><span>Formato</span><strong>' + esc(c.formato) + '</strong></div>' +
+        '</div>' +
+        '<h3>Pré-requisitos</h3>' +
+        '<ul class="lista-check">' + c.prereq.map(p => '<li>' + esc(p) + '</li>').join("") + '</ul>' +
+        '<h3>Conteúdo programático</h3>' +
+        '<ol class="modulos">' + c.modulos.map(m => '<li><strong>' + esc(m[0]) + '</strong><p>' + esc(m[1]) + '</p></li>').join("") + '</ol>' +
+        '<h3>Ferramentas e tecnologias</h3>' +
+        '<div class="ferramentas">' + c.ferramentas.map(f => '<span>' + esc(f) + '</span>').join("") + '</div>' +
+        '<h3>Projeto final</h3>' +
+        '<div class="destaque"><p>' + esc(c.projeto) + '</p></div>' +
+        '<h3>Certificação</h3>' +
+        '<p style="margin:0">' + esc(c.cert) + '</p>' +
+        '<div class="modal-acoes">' +
+          '<button class="btn btn-laranja" type="button" id="modal-matricular">Matricular neste curso <span class="seta" aria-hidden="true">→</span></button>' +
+          '<button class="btn btn-contorno" type="button" id="modal-voltar">Voltar aos cursos</button>' +
+        '</div>';
+
+      document.getElementById("modal-matricular").onclick = () => { modal.close(); irParaMatricula(nome); };
+      document.getElementById("modal-voltar").onclick = () => fecharCurso();
+
+      modal.showModal();
+      document.body.classList.add("modal-aberto");
+      modal.scrollTop = 0;
+    }
+
+    function fecharCurso() {
+      modal.close();
+      if (ultimoBotao && document.body.contains(ultimoBotao)) ultimoBotao.focus();
+    }
+
+    modal.addEventListener("close", () => document.body.classList.remove("modal-aberto"));
+    modal.querySelector(".fechar").addEventListener("click", fecharCurso);
+    modal.addEventListener("click", (e) => { if (e.target === modal) fecharCurso(); });
+
+    /* ===== Formulário ===== */
+    const form = document.getElementById("form-matricula");
+    const sucesso = document.getElementById("sucesso");
+
+    function setErro(id, msg) {
+      document.getElementById("erro-" + id).textContent = msg;
+      const campo = document.getElementById(id);
+      if (campo) campo.setAttribute("aria-invalid", msg ? "true" : "false");
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const dados = Object.fromEntries(new FormData(form).entries());
+      let ok = true;
+
+      setErro("nome", ""); setErro("email", ""); setErro("telefone", "");
+      setErro("curso", ""); setErro("turno", ""); setErro("lgpd", "");
+
+      if (!dados.nome || dados.nome.trim().length < 3) { setErro("nome", "Informe seu nome completo."); ok = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email || "")) { setErro("email", "Informe um e-mail válido."); ok = false; }
+      if ((dados.telefone || "").replace(/\D/g, "").length < 10) { setErro("telefone", "Informe um celular com DDD."); ok = false; }
+      if (!dados.curso) { setErro("curso", "Escolha um curso."); ok = false; }
+      if (!dados.turno) { setErro("turno", "Escolha um turno."); ok = false; }
+      if (!dados.lgpd) { setErro("lgpd", "É preciso autorizar o uso dos dados para continuar."); ok = false; }
+
+      if (!ok) {
+        sucesso.classList.remove("visivel");
+        const primeiroErro = form.querySelector('[aria-invalid="true"]');
+        if (primeiroErro) primeiroErro.focus();
+        return;
+      }
+
+      // TODO (próxima etapa do projeto): enviar os dados para o backend na AWS.
+      // Ex.: fetch("https://<api>/matriculas", { method: "POST", body: JSON.stringify(dados) })
+      console.log("Matrícula (protótipo, não enviada):", dados);
+
+      sucesso.textContent = "Obrigado, " + dados.nome.split(" ")[0] + "! Recebemos sua pré-matrícula em " + dados.curso + ". (Protótipo: os dados ainda não são salvos.)";
+      sucesso.classList.add("visivel");
+      form.reset();
+    });
+  </script>
+</body>
+</html>

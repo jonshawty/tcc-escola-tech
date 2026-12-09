@@ -78,7 +78,7 @@ variable "madrugada_maximo" {
 variable "site_tarball_url" {
   description = "Endereco do pacote .tar.gz do repositorio do site no GitHub (branch main)"
   type        = string
-  default     = "https://github.com/jonshawty/escola-tech-tcc/archive/refs/heads/main.tar.gz"
+  default     = "https://github.com/jonshawty/tcc-escola-tech/archive/refs/heads/main.tar.gz"
 }
 
 variable "site_pasta" {

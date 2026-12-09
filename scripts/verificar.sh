@@ -2,7 +2,7 @@
 # =============================================================================
 # verificar.sh — Confere se o site está funcionando atrás do ALB
 # =============================================================================
-# Rodar de dentro de ~/escola-tech-tcc/infra depois do "terraform apply":
+# Rodar de dentro de ~/tcc-escola-tech/infra depois do "terraform apply":
 #   bash ../scripts/verificar.sh
 #
 # Mostra:

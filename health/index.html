@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>/health | Escola Tech</title>
+  <style>
+    body { margin: 0; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; background: #0F172A; color: #E2E8F0; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px; }
+    h1 { font-size: 20px; color: #FFFFFF; margin: 0 0 8px; }
+    p { color: #CBD5E1; line-height: 1.6; font-family: Inter, system-ui, sans-serif; }
+    pre { background: #020617; border: 1px solid #1E293B; border-radius: 12px; padding: 20px; font-size: 15px; overflow-x: auto; }
+    .ok { color: #4ADE80; }
+    .chave { color: #93C5FD; }
+    .nota { border-left: 0; background: #1E293B; border-radius: 12px; padding: 16px 20px; font-family: Inter, system-ui, sans-serif; color: #CBD5E1; line-height: 1.6; }
+    a { color: #93C5FD; }
+    code { color: #FDBA74; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>GET /health → <span class="ok">200 OK</span></h1>
+    <pre id="saida">carregando...</pre>
+    <div class="nota">
+      <strong>O que é esta página?</strong> É o endpoint que o <strong>Application Load Balancer</strong> consulta a cada poucos segundos para saber se a instância está saudável.
+      Se ela não responder <code>200</code> algumas vezes seguidas, o ALB para de mandar alunos para essa instância e o <strong>Auto Scaling</strong> cria outra no lugar.
+      <br><br>
+      <strong>Simulado:</strong> no GitHub Pages não existe servidor, então os dados abaixo são gerados no navegador. Nas EC2, esta rota será servida pelo próprio servidor web (Nginx/Apache), com o ID real da instância.
+      <br><br>
+      <a href="../">← Voltar ao site</a> · <a href="../admin/demo/">Painel de demonstração</a>
+    </div>
+  </main>
+  <script>
+    const azs = ["us-east-1a", "us-east-1b"];
+    const id = "i-0" + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 9);
+    const az = azs[Math.floor(Math.random() * azs.length)];
+    const inicio = Date.now() - Math.floor(Math.random() * 3600 * 1000);
+
+    function render() {
+      const uptime = Math.floor((Date.now() - inicio) / 1000);
+      const obj = {
+        status: "ok",
+        servico: "escola-tech-web",
+        versao: "0.1.0-prototipo",
+        instancia: id,
+        zona_disponibilidade: az,
+        uptime_segundos: uptime,
+        verificado_em: new Date().toISOString()
+      };
+      const json = JSON.stringify(obj, null, 2)
+        .replace(/"(\w+)":/g, '<span class="chave">"$1"</span>:')
+        .replace('"ok"', '<span class="ok">"ok"</span>');
+      document.getElementById("saida").innerHTML = json;
+    }
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>

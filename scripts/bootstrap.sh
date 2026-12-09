@@ -87,4 +87,4 @@ echo "   versionamento, criptografia e bloqueio publico configurados"
 echo
 echo "Pronto. Proximo passo:"
 echo "  source ~/.bashrc"
-echo "  cd ~/escola-tech-tcc/infra && terraform init"
+echo "  cd ~/tcc-escola-tech/infra && terraform init"

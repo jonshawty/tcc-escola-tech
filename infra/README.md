@@ -18,7 +18,7 @@ Esta pasta descreve toda a arquitetura do case em código. A rede e os Security 
 ## 2. Onde está cada coisa
 
 ```
-escola-tech-tcc/                  (repositório)
+tcc-escola-tech/                  (repositório)
 ├── scripts/
 │   ├── bootstrap.sh         ← prepara o CloudShell (rodar uma vez)
 │   ├── inventario.sh        ← levantamento da conta (Fase 0)
@@ -66,8 +66,8 @@ Aluno ──HTTP──> ALB (subnets públicas 1a e 1b, tcc-sg-alb)
 ### Passo 1 — Baixar o repositório no CloudShell
 
 ```bash
-git clone https://github.com/jonshawty/escola-tech-tcc.git ~/escola-tech-tcc
-cd ~/escola-tech-tcc
+git clone https://github.com/jonshawty/tcc-escola-tech.git ~/tcc-escola-tech
+cd ~/tcc-escola-tech
 ```
 
 Quando o código mudar no GitHub, atualize com `git pull` dentro dessa pasta.
@@ -89,7 +89,7 @@ terraform version
 ### Passo 3 — Inicializar
 
 ```bash
-cd ~/escola-tech-tcc/infra
+cd ~/tcc-escola-tech/infra
 terraform init
 terraform fmt -check
 terraform validate
@@ -195,7 +195,7 @@ terraform destroy                  # APAGAR TUDO (ver seção 6)
 ## 6. Desligar no fim do projeto (dia 15)
 
 ```bash
-cd ~/escola-tech-tcc/infra
+cd ~/tcc-escola-tech/infra
 terraform init        # se for uma sessão nova
 terraform destroy
 ```

@@ -5,7 +5,7 @@ Case 3: hospedagem resiliente e elástica do site de matrículas da Escola Tech 
 ## Estrutura do repositório
 
 ```
-escola-tech-tcc/
+tcc-escola-tech/
 ├── index.html              ← site (landing page)
 ├── health/                 ← /health simulado (GitHub Pages)
 ├── admin/demo/             ← painel de demonstração (simulação)
@@ -23,7 +23,7 @@ escola-tech-tcc/
 
 | Ambiente | Para quê | Endereço |
 |---|---|---|
-| GitHub Pages | Protótipo para o grupo | https://jonshawty.github.io/escola-tech-tcc/ |
+| GitHub Pages | Protótipo para o grupo | https://jonshawty.github.io/tcc-escola-tech/ |
 | AWS (ALB + EC2 + Auto Scaling) | Projeto do TCC | saída `url_do_site` do Terraform |
 
 Na AWS, cada EC2 baixa este repositório ao nascer e publica só os arquivos do site (as pastas `infra`, `scripts` e `docs` são removidas). Lá, o `/health` é real e o rodapé mostra qual instância respondeu.
