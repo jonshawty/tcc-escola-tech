@@ -1,0 +1,81 @@
+#!/bin/bash
+# =============================================================================
+# user-data.sh.tftpl — Executado por CADA instância na primeira inicialização
+# =============================================================================
+# É o que permite ao Auto Scaling criar servidores sem ninguém mexer neles:
+#   1. instala o Nginx;
+#   2. descobre o próprio ID e a AZ (metadata com IMDSv2);
+#   3. baixa o site do GitHub (sai pela internet via NAT Gateway);
+#   4. cria o /health REAL que o ALB consulta;
+#   5. coloca "Servido por <instância> (<AZ>)" no rodapé, para a demo provar
+#      que o ALB está alternando entre servidores;
+#   6. liga o Nginx.
+#
+# Log completo na instância: /var/log/tcc-user-data.log
+# (acesse pelo Session Manager: sudo cat /var/log/tcc-user-data.log)
+#
+# Observação técnica: este arquivo é um template do Terraform. As únicas
+# variáveis do Terraform são site_tarball_url e site_pasta; todo o resto
+# é bash comum.
+# =============================================================================
+set -euxo pipefail
+exec > >(tee /var/log/tcc-user-data.log) 2>&1
+
+# 1. Nginx --------------------------------------------------------------------
+dnf install -y nginx tar gzip
+
+# 2. Quem sou eu? (IMDSv2: primeiro pede um token, depois consulta) -----------
+TOKEN=$(curl -sS -X PUT "http://169.254.169.254/latest/api/token" \
+  -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+meta() {
+  curl -sS -H "X-aws-ec2-metadata-token: $TOKEN" \
+    "http://169.254.169.254/latest/meta-data/$1"
+}
+INSTANCE_ID=$(meta instance-id)
+AZ=$(meta placement/availability-zone)
+INICIO=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+# 3. Site ----------------------------------------------------------------------
+WEB=/usr/share/nginx/html
+TMP=$(mktemp -d)
+curl -fsSL --retry 5 --retry-delay 3 -o "$TMP/site.tar.gz" "${site_tarball_url}"
+mkdir -p "$TMP/site"
+tar -xzf "$TMP/site.tar.gz" -C "$TMP/site" --strip-components=1
+rm -rf "$WEB"/*
+cp -r "$TMP/site/${site_pasta}/." "$WEB/"
+# O repositório também guarda a infraestrutura e a documentação. Nada disso
+# pode ficar público no site: apaga tudo que não é página.
+rm -rf "$WEB/.git" "$WEB/.github" "$WEB/infra" "$WEB/scripts" "$WEB/docs" \
+  "$WEB/README.md" "$WEB/.gitignore"
+
+# 4. /health real ---------------------------------------------------------------
+# Substitui a página simulada do protótipo por uma resposta JSON leve.
+# Leve de propósito: num pico de acessos, o health check não pode falhar.
+rm -rf "$WEB/health"
+cat > "$WEB/health.json" <<EOF
+{"status":"ok","servico":"escola-tech-web","instancia":"$INSTANCE_ID","zona_disponibilidade":"$AZ","iniciado_em":"$INICIO"}
+EOF
+
+cat > /etc/nginx/default.d/tcc-health.conf <<'EOF'
+location = /health {
+    default_type application/json;
+    add_header Cache-Control "no-store";
+    try_files /health.json =404;
+}
+location = /health/ {
+    default_type application/json;
+    add_header Cache-Control "no-store";
+    try_files /health.json =404;
+}
+EOF
+
+# 5. Rodapé com a instância que respondeu ------------------------------------------
+if [ -f "$WEB/index.html" ]; then
+  sed -i "s|</footer>|<p style=\"text-align:center;font:12px monospace;color:#94A3B8;margin:16px 0 0\">Servido por $INSTANCE_ID ($AZ)</p></footer>|" "$WEB/index.html"
+fi
+
+# 6. Liga o Nginx ---------------------------------------------------------------
+nginx -t
+systemctl enable --now nginx
+
+echo "Instancia $INSTANCE_ID ($AZ) pronta."

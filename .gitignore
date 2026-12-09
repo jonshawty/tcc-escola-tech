@@ -1,0 +1,24 @@
+# Terraform: arquivos gerados localmente, NUNCA vão para o Git
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Credenciais e arquivos locais
+*.pem
+*.key
+.env
+.aws/
+
+# Saídas dos scripts (contêm IDs da conta; ficam fora do repositório)
+inventario-*.txt
+
+# Sistema
+.DS_Store
+Thumbs.db
