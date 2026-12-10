@@ -8,7 +8,7 @@ Case 3: hospedagem resiliente e elástica do site de matrículas da Escola Tech 
 tcc-escola-tech/
 ├── index.html              ← site (landing page)
 ├── health/                 ← /health simulado (GitHub Pages)
-├── admin/demo/             ← painel de demonstração (simulação)
+├── admin/operacoes/        ← Painel de Operações (login Cognito, testes reais)
 ├── infra/                  ← infraestrutura como código (Terraform)
 │   └── README.md           ← guia passo a passo da Fase 1
 ├── scripts/

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel de Operações | Escola Tech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul: #2563EB; --azul-claro: #93C5FD; --laranja: #FB923C; --laranja-escuro: #C2410C;
+      --verde: #4ADE80; --amarelo: #FACC15; --vermelho: #F87171;
+      --fundo: #070D1A; --painel: #111A2E; --painel-2: #16213A; --linha: #24314D;
+      --texto: #E2E8F0; --suave: #94A3B8;
+      --mono: "JetBrains Mono", ui-monospace, monospace; --display: "Space Grotesk", Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; }
+    h1, h2, h3 { font-family: var(--display); color: #fff; margin: 0; }
+    a { color: var(--azul-claro); }
+    :focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .container { width: min(1240px, 100% - 32px); margin: 0 auto; }
+
+    header { border-bottom: 1px solid var(--linha); background: rgba(7,13,26,.95); position: sticky; top: 0; z-index: 10; }
+    .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; flex-wrap: wrap; }
+    .marca { display: flex; align-items: center; gap: 10px; }
+    .marca strong { font-family: var(--display); font-size: 18px; }
+    .marca span { font: 500 11px var(--mono); color: var(--laranja); letter-spacing: 1px; text-transform: uppercase; display: block; }
+    .usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--suave); flex-wrap: wrap; }
+    .selo { font: 600 11px var(--mono); padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: .5px; }
+    .selo-admin { background: var(--laranja); color: #111; }
+    .selo-op { background: var(--azul); color: #fff; }
+
+    button, .botao {
+      min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid var(--linha);
+      background: var(--painel-2); color: #fff; font: 600 14px Inter, sans-serif; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    }
+    button:hover, .botao:hover { border-color: var(--azul-claro); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .primario { background: var(--laranja); border-color: var(--laranja); color: #111; }
+    .primario:hover { background: #FDBA74; border-color: #FDBA74; }
+    .perigo:hover { border-color: var(--vermelho); color: #FECACA; }
+    .link { background: none; border: 0; color: var(--azul-claro); min-height: 32px; padding: 0; text-decoration: underline; font-weight: 500; }
+
+    /* Telas de acesso */
+    .acesso { min-height: calc(100vh - 80px); display: grid; place-items: center; padding: 32px 16px; }
+    .cartao { width: min(440px, 100%); background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 32px; }
+    .cartao h1 { font-size: 26px; margin-bottom: 6px; }
+    .cartao p { color: var(--suave); margin: 0 0 20px; }
+    .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    label { font-size: 14px; font-weight: 600; }
+    input, select {
+      min-height: 46px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--linha);
+      background: var(--fundo); color: #fff; font: 16px Inter, sans-serif;
+    }
+    input:focus, select:focus { border-color: var(--azul-claro); }
+    .cartao .primario { width: 100%; }
+    .rodape-cartao { margin-top: 16px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+    .msg { padding: 12px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 16px; }
+    .msg-erro { background: #450A0A; color: #FECACA; border: 1px solid #7F1D1D; }
+    .msg-ok { background: #052E16; color: #BBF7D0; border: 1px solid #14532D; }
+    .msg-aviso { background: #422006; color: #FDE68A; border: 1px solid #854D0E; }
+    .codigo-secreto { font: 600 15px var(--mono); background: var(--fundo); border: 1px dashed var(--linha); border-radius: 6px; padding: 12px; word-break: break-all; color: #fff; }
+
+    /* Painel */
+    main.painel { padding: 24px 0 56px; }
+    .abas { display: flex; gap: 6px; border-bottom: 1px solid var(--linha); margin-bottom: 24px; flex-wrap: wrap; }
+    .aba { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--suave); }
+    .aba[aria-selected="true"] { color: #fff; border-bottom-color: var(--laranja); }
+    .contador { background: var(--laranja); color: #111; border-radius: 999px; padding: 0 7px; font-size: 12px; }
+
+    .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .metrica { background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; padding: 14px 16px; }
+    .metrica span { display: block; font-size: 13px; color: var(--suave); }
+    .metrica strong { font: 700 26px var(--display); color: #fff; }
+    .bom { color: var(--verde) !important; } .ruim { color: var(--vermelho) !important; } .medio { color: var(--amarelo) !important; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .bloco { background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 20px; min-width: 0; }
+    .bloco h2 { font-size: 17px; margin-bottom: 14px; }
+    .bloco p.ajuda { color: var(--suave); font-size: 13px; margin: -8px 0 14px; }
+
+    .azs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .az { border: 1px dashed var(--linha); border-radius: 10px; padding: 12px; min-height: 120px; }
+    .az h3 { font: 600 12px var(--mono); color: var(--suave); margin-bottom: 10px; }
+    .inst { background: var(--fundo); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+    .inst code { font: 12px var(--mono); color: #fff; display: block; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inst small { display: block; color: var(--suave); font-size: 12px; margin-top: 4px; }
+    .estado { font: 600 11px var(--mono); padding: 2px 7px; border-radius: 999px; display: inline-block; }
+    .e-healthy { background: #14532D; color: #BBF7D0; } .e-unhealthy { background: #7F1D1D; color: #FECACA; }
+    .e-initial { background: #1E3A8A; color: #BFDBFE; } .e-draining, .e-outro { background: #334155; color: #CBD5E1; }
+
+    .grafico { display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1px solid var(--linha); position: relative; }
+    .grafico .b { flex: 1; background: var(--azul); border-radius: 3px 3px 0 0; min-height: 2px; }
+    .grafico .b.alto { background: var(--laranja); }
+    .limite { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--vermelho); font-size: 11px; color: var(--vermelho); }
+    .legenda { font-size: 12px; color: var(--suave); margin-top: 6px; }
+
+    .acoes { display: grid; gap: 14px; }
+    .acao { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--linha); }
+    .acao:last-child { border-bottom: 0; padding-bottom: 0; }
+    .acao .campo { margin: 0; flex: 1 1 150px; }
+    .acao button { flex: 0 0 auto; }
+
+    .lista { font: 12px var(--mono); background: var(--fundo); border-radius: 8px; padding: 12px; max-height: 260px; overflow-y: auto; line-height: 1.7; }
+    .lista .t { color: var(--suave); }
+    .lista .ok { color: var(--verde); } .lista .falha { color: var(--vermelho); } .lista .info { color: var(--azul-claro); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+    th { color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+    .tabela { overflow-x: auto; }
+    td .acoes-linha { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    dialog { background: var(--painel); color: var(--texto); border: 1px solid var(--linha); border-radius: 12px; padding: 24px; width: min(460px, 100% - 32px); }
+    dialog::backdrop { background: rgba(0,0,0,.7); }
+    dialog h2 { font-size: 20px; margin-bottom: 10px; }
+    dialog .botoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+    @media (max-width: 560px) { .azs { grid-template-columns: 1fr; } .cartao { padding: 24px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topo">
+      <div class="marca">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M18 48 h28 a11 11 0 0 0 1-22 a15 15 0 0 0-29-2 a12 12 0 0 0 0 24 z" fill="none" stroke="#60A5FA" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="22" y="37" width="5" height="7" rx="1.5" fill="#FB923C"/><rect x="30" y="32" width="5" height="12" rx="1.5" fill="#FB923C"/><rect x="38" y="26" width="5" height="18" rx="1.5" fill="#FB923C"/>
+        </svg>
+        <div><span>Escola Tech</span><strong>Painel de Operações</strong></div>
+      </div>
+      <div class="usuario" id="usuario" hidden>
+        <span id="usuario-nome"></span><span id="usuario-selo" class="selo"></span>
+        <button type="button" id="b-sair">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ Avisos de configuração ============ -->
+  <section class="acesso" id="tela-aviso" hidden>
+    <div class="cartao"><h1>Painel indisponível aqui</h1><div id="aviso-texto"></div></div>
+  </section>
+
+  <!-- ============ Login ============ -->
+  <section class="acesso" id="tela-login" hidden>
+    <form class="cartao" id="f-login" novalidate>
+      <h1>Entrar</h1>
+      <p>Acesso restrito à equipe do TCC. Cadastros novos precisam de aprovação do administrador.</p>
+      <div class="msg" id="m-login" hidden></div>
+      <div class="campo"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="login-senha">Senha</label><input id="login-senha" type="password" autocomplete="current-password" required></div>
+      <button class="primario" type="submit">Entrar</button>
+      <div class="rodape-cartao">
+        <button class="link" type="button" data-ir="tela-cadastro">Criar conta</button>
+        <button class="link" type="button" data-ir="tela-esqueci">Esqueci a senha</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ Cadastro ============ -->
+  <section class="acesso" id="tela-cadastro" hidden>
+    <form class="cartao" id="f-cadastro" novalidate>
+      <h1>Criar conta</h1>
+      <p>Depois de confirmar o e-mail, seu acesso fica pendente até o administrador aprovar.</p>
+      <div class="msg" id="m-cadastro" hidden></div>
+      <div class="campo"><label for="cad-nome">Nome</label><input id="cad-nome" autocomplete="name" maxlength="60" required></div>
+      <div class="campo"><label for="cad-email">E-mail</label><input id="cad-email" type="email" autocomplete="email" required></div>
+      <div class="campo"><label for="cad-senha">Senha</label><input id="cad-senha" type="password" autocomplete="new-password" required>
+        <small style="color:var(--suave)">Mínimo de 10 caracteres, com maiúscula, minúscula e número.</small></div>
+      <button class="primario" type="submit">Criar conta</button>
+      <div class="rodape-cartao"><button class="link" type="button" data-ir="tela-login">Já tenho conta</button></div>
+    </form>
+  </section>
+
+  <!-- ============ Confirmar e-mail ============ -->
+  <section class="acesso" id="tela-confirmar" hidden>
+    <form class="cartao" id="f-confirmar" novalidate>
+      <h1>Confirme seu e-mail</h1>
+      <p>Enviamos um código para <strong id="conf-email"></strong>.</p>
+      <div class="msg" id="m-confirmar" hidden></div>
+      <div class="campo"><label for="conf-codigo">Código</label><input id="conf-codigo" inputmode="numeric" autocomplete="one-time-code" required></div>
+      <button class="primario" type="submit">Confirmar</button>
+      <div class="rodape-cartao">
+        <button class="link" type="button" id="b-reenviar">Reenviar código</button>
+        <button class="link" type="button" data-ir="tela-login">Voltar ao login</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ Nova senha (primeiro login do admin) ============ -->
+  <section class="acesso" id="tela-nova-senha" hidden>
+    <form class="cartao" id="f-nova-senha" novalidate>
+      <h1>Defina sua senha</h1>
+      <p>A senha recebida por e-mail é temporária. Escolha uma nova.</p>
+      <div class="msg" id="m-nova-senha" hidden></div>
+      <div class="campo"><label for="nova-senha">Nova senha</label><input id="nova-senha" type="password" autocomplete="new-password" required></div>
+      <button class="primario" type="submit">Salvar e entrar</button>
+    </form>
+  </section>
+
+  <!-- ============ Código MFA no login ============ -->
+  <section class="acesso" id="tela-mfa" hidden>
+    <form class="cartao" id="f-mfa" novalidate>
+      <h1>Verificação em duas etapas</h1>
+      <p>Digite o código de 6 dígitos do seu app autenticador.</p>
+      <div class="msg" id="m-mfa" hidden></div>
+      <div class="campo"><label for="mfa-codigo">Código</label><input id="mfa-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
+      <button class="primario" type="submit">Verificar</button>
+    </form>
+  </section>
+
+  <!-- ============ Esqueci a senha ============ -->
+  <section class="acesso" id="tela-esqueci" hidden>
+    <form class="cartao" id="f-esqueci" novalidate>
+      <h1>Recuperar senha</h1>
+      <p id="esq-texto">Informe seu e-mail para receber um código.</p>
+      <div class="msg" id="m-esqueci" hidden></div>
+      <div class="campo"><label for="esq-email">E-mail</label><input id="esq-email" type="email" autocomplete="username" required></div>
+      <div id="esq-passo2" hidden>
+        <div class="campo"><label for="esq-codigo">Código</label><input id="esq-codigo" inputmode="numeric" autocomplete="one-time-code"></div>
+        <div class="campo"><label for="esq-senha">Nova senha</label><input id="esq-senha" type="password" autocomplete="new-password"></div>
+      </div>
+      <button class="primario" type="submit" id="b-esqueci">Enviar código</button>
+      <div class="rodape-cartao"><button class="link" type="button" data-ir="tela-login">Voltar ao login</button></div>
+    </form>
+  </section>
+
+  <!-- ============ Pendente ============ -->
+  <section class="acesso" id="tela-pendente" hidden>
+    <div class="cartao">
+      <h1>Aguardando aprovação</h1>
+      <p>Seu e-mail foi confirmado. Assim que o administrador aprovar seu cadastro, os testes ficam liberados.</p>
+      <div class="msg" id="m-pendente" hidden></div>
+      <button class="primario" type="button" id="b-verificar">Verificar aprovação</button>
+    </div>
+  </section>
+
+  <!-- ============ Painel ============ -->
+  <main class="painel container" id="tela-painel" hidden>
+    <div class="msg msg-aviso" id="aviso-mfa-admin" hidden>
+      Você é o administrador do painel: ative o MFA em <strong>Minha conta</strong> para poder aprovar cadastros.
+    </div>
+
+    <div class="abas" role="tablist">
+      <button class="aba" role="tab" type="button" data-aba="operacoes" aria-selected="true">Operações</button>
+      <button class="aba" role="tab" type="button" data-aba="cadastros" id="tab-cadastros" aria-selected="false" hidden>Cadastros <span class="contador" id="cont-pendentes" hidden></span></button>
+      <button class="aba" role="tab" type="button" data-aba="conta" aria-selected="false">Minha conta</button>
+    </div>
+
+    <!-- Operações -->
+    <section id="aba-operacoes">
+      <div class="metricas">
+        <div class="metrica"><span>Site</span><strong id="m-site">…</strong></div>
+        <div class="metrica"><span>Saudáveis no ALB</span><strong id="m-saudaveis">…</strong></div>
+        <div class="metrica"><span>Em serviço / desejado</span><strong id="m-servico">…</strong></div>
+        <div class="metrica"><span>CPU média (último min.)</span><strong id="m-cpu">…</strong></div>
+        <div class="metrica"><span>Requisições (último min.)</span><strong id="m-req">…</strong></div>
+      </div>
+
+      <div class="grade">
+        <div class="bloco">
+          <h2>Instâncias por zona</h2>
+          <p class="ajuda">Atualiza a cada 10 s · mín. <span id="g-min">-</span>, máx. <span id="g-max">-</span></p>
+          <div class="azs" id="azs"></div>
+        </div>
+
+        <div class="bloco">
+          <h2>Testes de resiliência</h2>
+          <p class="ajuda">Ações reais na AWS. Use depois das 07h (de madrugada o grupo fica com 1 instância).</p>
+          <div class="acoes">
+            <div class="acao">
+              <div class="campo"><label for="sel-minutos">Estressar CPU por</label>
+                <select id="sel-minutos"><option value="3">3 min</option><option value="5">5 min</option><option value="8" selected>8 min</option><option value="10">10 min</option></select></div>
+              <button type="button" class="primario" id="b-estresse">Estressar CPU</button>
+            </div>
+            <div class="acao">
+              <div class="campo"><label for="sel-instancia">Derrubar instância</label>
+                <select id="sel-instancia"><option value="">Automática (uma saudável)</option></select></div>
+              <button type="button" class="perigo" id="b-instancia">Derrubar</button>
+            </div>
+            <div class="acao">
+              <div class="campo"><label for="sel-az">Derrubar zona inteira</label>
+                <select id="sel-az"><option value="us-east-1a">us-east-1a</option><option value="us-east-1b">us-east-1b</option></select></div>
+              <button type="button" class="perigo" id="b-az">Derrubar AZ</button>
+            </div>
+            <div class="acao">
+              <div class="campo"><label>Encerrar testes</label><small style="color:var(--suave)">Para o estresse e religa o Nginx.</small></div>
+              <button type="button" id="b-restaurar">Restaurar tudo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloco">
+          <h2>CPU média do grupo (30 min)</h2>
+          <div class="grafico" id="g-cpu"><div class="limite" style="bottom:50%">alvo 50%</div></div>
+          <div class="legenda">1 barra = 1 minuto · laranja = acima do alvo · fonte: CloudWatch</div>
+          <h2 style="margin-top:20px">Requisições por minuto (30 min)</h2>
+          <div class="grafico" id="g-req"></div>
+          <div class="legenda"><a id="link-dashboard" target="_blank" rel="noopener">Abrir o dashboard completo no CloudWatch</a> · <a id="link-site" target="_blank" rel="noopener">Abrir o site</a></div>
+        </div>
+
+        <div class="bloco">
+          <h2>Atividades do Auto Scaling</h2>
+          <div class="lista" id="atividades"></div>
+          <h2 style="margin-top:20px">Suas ações nesta sessão</h2>
+          <div class="lista" id="log" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cadastros (admin) -->
+    <section id="aba-cadastros" hidden>
+      <div class="grade">
+        <div class="bloco">
+          <h2>Pendentes de aprovação</h2>
+          <p class="ajuda">Aprovado = vira operador. Recusado = a conta é apagada.</p>
+          <div class="msg" id="m-cadastros" hidden></div>
+          <div class="tabela"><table><thead><tr><th>Nome</th><th>E-mail</th><th>E-mail confirmado</th><th>Pedido em</th><th></th></tr></thead><tbody id="t-pendentes"></tbody></table></div>
+        </div>
+        <div class="bloco">
+          <h2>Com acesso</h2>
+          <div class="tabela"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Grupo</th><th></th></tr></thead><tbody id="t-aprovados"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minha conta -->
+    <section id="aba-conta" hidden>
+      <div class="grade">
+        <div class="bloco">
+          <h2>Minha conta</h2>
+          <p>E-mail: <strong id="conta-email"></strong><br>Grupo: <strong id="conta-grupo"></strong><br>MFA: <strong id="conta-mfa"></strong></p>
+        </div>
+        <div class="bloco" id="bloco-mfa">
+          <h2>Verificação em duas etapas (MFA)</h2>
+          <p class="ajuda">Use Google Authenticator, Microsoft Authenticator ou similar. Obrigatório para o administrador.</p>
+          <div class="msg" id="m-conta" hidden></div>
+          <button type="button" class="primario" id="b-mfa-iniciar">Ativar MFA</button>
+          <form id="f-mfa-ativar" hidden>
+            <p>1. No app autenticador, escolha <strong>adicionar conta → inserir chave</strong> e digite:</p>
+            <div class="codigo-secreto" id="mfa-segredo"></div>
+            <p style="font-size:13px;color:var(--suave)">Ou abra no celular: <a id="mfa-link">link otpauth</a></p>
+            <div class="campo"><label for="mfa-confirma">2. Código de 6 dígitos que o app mostrar</label><input id="mfa-confirma" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+            <button class="primario" type="submit">Confirmar e ativar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg">
+    <h2 id="dlg-titulo"></h2>
+    <p id="dlg-texto"></p>
+    <div class="botoes"><button type="button" id="dlg-nao">Cancelar</button><button type="button" class="primario" id="dlg-sim">Confirmar</button></div>
+  </dialog>
+
+  <script src="./config.js"></script>
+  <script>
+  "use strict";
+  const CFG = window.TCC_CONFIG || {};
+  const PAINEL_HTTPS = "https://jonshawty.github.io/tcc-escola-tech/admin/operacoes/";
+  const $ = (id) => document.getElementById(id);
+  const TELAS = ["tela-aviso","tela-login","tela-cadastro","tela-confirmar","tela-nova-senha","tela-mfa","tela-esqueci","tela-pendente","tela-painel"];
+  let desafio = null;      // dados do desafio de login (nova senha / MFA)
+  let emailPendente = "";  // e-mail aguardando confirmação
+  let eu = null;           // resposta de GET /eu
+  let timer = null;
+
+  // ---------------------------------------------------------------- utilidades
+  function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function mostrar(tela) { TELAS.forEach(t => $(t).hidden = t !== tela); const f = $(tela).querySelector("input"); if (f) f.focus(); }
+  function msg(id, texto, tipo = "erro") { const el = $(id); el.className = "msg msg-" + tipo; el.textContent = texto; el.hidden = !texto; }
+  function hora(d) { return (d ? new Date(d) : new Date()).toLocaleTimeString("pt-BR"); }
+  function registrar(texto, tipo = "info") {
+    const l = document.createElement("div");
+    l.innerHTML = '<span class="t">' + esc(hora()) + '</span> <span class="' + tipo + '">' + esc(texto) + '</span>';
+    $("log").prepend(l);
+  }
+  function confirmar(titulo, texto) {
+    return new Promise(resolve => {
+      $("dlg-titulo").textContent = titulo; $("dlg-texto").textContent = texto;
+      const d = $("dlg"); d.showModal();
+      const fim = (v) => { d.close(); $("dlg-sim").onclick = $("dlg-nao").onclick = null; resolve(v); };
+      $("dlg-sim").onclick = () => fim(true); $("dlg-nao").onclick = () => fim(false);
+    });
+  }
+
+  // ---------------------------------------------------------------- Cognito (chamadas diretas, sem bibliotecas)
+  const ERROS = {
+    NotAuthorizedException: "E-mail ou senha incorretos.",
+    UserNotFoundException: "E-mail ou senha incorretos.",
+    UsernameExistsException: "Já existe uma conta com este e-mail.",
+    CodeMismatchException: "Código incorreto.",
+    ExpiredCodeException: "Código expirado. Peça um novo.",
+    InvalidPasswordException: "Senha fraca: mínimo de 10 caracteres, com maiúscula, minúscula e número.",
+    LimitExceededException: "Muitas tentativas. Aguarde alguns minutos.",
+    TooManyRequestsException: "Muitas tentativas. Aguarde alguns minutos.",
+    EnableSoftwareTokenMFAException: "Código do autenticador incorreto.",
+    InvalidParameterException: "Dados inválidos. Confira os campos."
+  };
+  async function cognito(acao, dados) {
+    const r = await fetch("https://cognito-idp." + CFG.regiao + ".amazonaws.com/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService." + acao },
+      body: JSON.stringify(dados)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const tipo = String(j.__type || "").split("#").pop(); const e = new Error(ERROS[tipo] || j.message || "Erro no login."); e.tipo = tipo; throw e; }
+    return j;
+  }
+
+  // ---------------------------------------------------------------- sessão
+  const tokens = {
+    get() { try { return JSON.parse(sessionStorage.getItem("tcc_tokens")) || null; } catch { return null; } },
+    set(t) { sessionStorage.setItem("tcc_tokens", JSON.stringify(t)); },
+    limpar() { sessionStorage.removeItem("tcc_tokens"); }
+  };
+  function guardar(auth) {
+    const atual = tokens.get() || {};
+    tokens.set({ id: auth.IdToken, access: auth.AccessToken, refresh: auth.RefreshToken || atual.refresh });
+  }
+  async function renovar() {
+    const t = tokens.get(); if (!t || !t.refresh) return false;
+    try {
+      const r = await cognito("InitiateAuth", { AuthFlow: "REFRESH_TOKEN_AUTH", ClientId: CFG.clientId, AuthParameters: { REFRESH_TOKEN: t.refresh } });
+      guardar(r.AuthenticationResult); return true;
+    } catch { return false; }
+  }
+  async function api(metodo, caminho, corpo, tentouRenovar = false) {
+    const t = tokens.get(); if (!t) throw new Error("Sessão expirada.");
+    const r = await fetch(CFG.apiUrl + caminho, {
+      method: metodo,
+      headers: { Authorization: "Bearer " + t.id, ...(corpo ? { "Content-Type": "application/json" } : {}) },
+      body: corpo ? JSON.stringify(corpo) : undefined
+    });
+    if (r.status === 401 && !tentouRenovar) { if (await renovar()) return api(metodo, caminho, corpo, true); sair(); throw new Error("Sessão expirada. Entre novamente."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || j.message || ("Erro " + r.status));
+    return j;
+  }
+  function sair() {
+    const t = tokens.get();
+    if (t && t.refresh) cognito("RevokeToken", { Token: t.refresh, ClientId: CFG.clientId }).catch(() => {});
+    tokens.limpar(); clearInterval(timer); eu = null;
+    $("usuario").hidden = true; mostrar("tela-login");
+  }
+
+  // ---------------------------------------------------------------- fluxo de login
+  async function aposAutenticar(r) {
+    if (r.AuthenticationResult) { guardar(r.AuthenticationResult); return entrar(); }
+    desafio = { nome: r.ChallengeName, sessao: r.Session, usuario: (r.ChallengeParameters || {}).USER_ID_FOR_SRP };
+    if (r.ChallengeName === "NEW_PASSWORD_REQUIRED") return mostrar("tela-nova-senha");
+    if (r.ChallengeName === "SOFTWARE_TOKEN_MFA") return mostrar("tela-mfa");
+    throw new Error("Etapa de login não suportada: " + r.ChallengeName);
+  }
+
+  $("f-login").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-login", "");
+    const email = $("login-email").value.trim();
+    try {
+      const r = await cognito("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: CFG.clientId, AuthParameters: { USERNAME: email, PASSWORD: $("login-senha").value } });
+      $("login-senha").value = ""; await aposAutenticar(r);
+    } catch (err) {
+      if (err.tipo === "UserNotConfirmedException") { emailPendente = email; $("conf-email").textContent = email; cognito("ResendConfirmationCode", { ClientId: CFG.clientId, Username: email }).catch(() => {}); return mostrar("tela-confirmar"); }
+      msg("m-login", err.message);
+    }
+  });
+
+  $("f-nova-senha").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-nova-senha", "");
+    try {
+      const r = await cognito("RespondToAuthChallenge", { ChallengeName: "NEW_PASSWORD_REQUIRED", ClientId: CFG.clientId, Session: desafio.sessao, ChallengeResponses: { USERNAME: desafio.usuario, NEW_PASSWORD: $("nova-senha").value } });
+      $("nova-senha").value = ""; await aposAutenticar(r);
+    } catch (err) { msg("m-nova-senha", err.message); }
+  });
+
+  $("f-mfa").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-mfa", "");
+    try {
+      const r = await cognito("RespondToAuthChallenge", { ChallengeName: "SOFTWARE_TOKEN_MFA", ClientId: CFG.clientId, Session: desafio.sessao, ChallengeResponses: { USERNAME: desafio.usuario, SOFTWARE_TOKEN_MFA_CODE: $("mfa-codigo").value.trim() } });
+      $("mfa-codigo").value = ""; await aposAutenticar(r);
+    } catch (err) { msg("m-mfa", err.message); }
+  });
+
+  $("f-cadastro").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-cadastro", "");
+    const nome = $("cad-nome").value.trim(), email = $("cad-email").value.trim();
+    if (nome.length < 2) return msg("m-cadastro", "Informe seu nome.");
+    try {
+      await cognito("SignUp", { ClientId: CFG.clientId, Username: email, Password: $("cad-senha").value, UserAttributes: [{ Name: "email", Value: email }, { Name: "name", Value: nome }] });
+      $("cad-senha").value = ""; emailPendente = email; $("conf-email").textContent = email; mostrar("tela-confirmar");
+    } catch (err) { msg("m-cadastro", err.message); }
+  });
+
+  $("f-confirmar").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-confirmar", "");
+    try {
+      await cognito("ConfirmSignUp", { ClientId: CFG.clientId, Username: emailPendente, ConfirmationCode: $("conf-codigo").value.trim() });
+      $("conf-codigo").value = ""; $("login-email").value = emailPendente;
+      mostrar("tela-login"); msg("m-login", "E-mail confirmado! Entre com sua senha. O acesso fica pendente até o administrador aprovar.", "ok");
+    } catch (err) { msg("m-confirmar", err.message); }
+  });
+  $("b-reenviar").addEventListener("click", async () => {
+    try { await cognito("ResendConfirmationCode", { ClientId: CFG.clientId, Username: emailPendente }); msg("m-confirmar", "Código reenviado.", "ok"); }
+    catch (err) { msg("m-confirmar", err.message); }
+  });
+
+  $("f-esqueci").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-esqueci", "");
+    const email = $("esq-email").value.trim();
+    try {
+      if ($("esq-passo2").hidden) {
+        await cognito("ForgotPassword", { ClientId: CFG.clientId, Username: email });
+        $("esq-passo2").hidden = false; $("b-esqueci").textContent = "Trocar senha";
+        $("esq-texto").textContent = "Se o e-mail existir, você receberá um código.";
+      } else {
+        await cognito("ConfirmForgotPassword", { ClientId: CFG.clientId, Username: email, ConfirmationCode: $("esq-codigo").value.trim(), Password: $("esq-senha").value });
+        $("esq-senha").value = ""; $("esq-passo2").hidden = true; $("b-esqueci").textContent = "Enviar código";
+        $("login-email").value = email; mostrar("tela-login"); msg("m-login", "Senha alterada. Entre com a nova senha.", "ok");
+      }
+    } catch (err) { msg("m-esqueci", err.message); }
+  });
+
+  document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => mostrar(b.dataset.ir)));
+  $("b-sair").addEventListener("click", sair);
+
+  // ---------------------------------------------------------------- após o login
+  function ehAdmin() { return eu && eu.grupos.includes("admins"); }
+  function ehOperador() { return eu && (eu.grupos.includes("admins") || eu.grupos.includes("operadores")); }
+
+  async function entrar() {
+    try { eu = await api("GET", "/eu"); }
+    catch (err) { tokens.limpar(); mostrar("tela-login"); return msg("m-login", err.message); }
+    $("usuario").hidden = false; $("usuario-nome").textContent = eu.nome || eu.email;
+    const selo = $("usuario-selo");
+    if (ehAdmin()) { selo.textContent = "admin"; selo.className = "selo selo-admin"; selo.hidden = false; }
+    else if (ehOperador()) { selo.textContent = "operador"; selo.className = "selo selo-op"; selo.hidden = false; }
+    else selo.hidden = true;
+    if (!ehOperador()) return mostrar("tela-pendente");
+
+    $("tab-cadastros").hidden = !ehAdmin();
+    $("aviso-mfa-admin").hidden = !(ehAdmin() && !eu.mfa);
+    $("conta-email").textContent = eu.email;
+    $("conta-grupo").textContent = ehAdmin() ? "administrador" : "operador";
+    $("conta-mfa").textContent = eu.mfa ? "ativo" : "desativado";
+    $("b-mfa-iniciar").hidden = eu.mfa;
+    mostrar("tela-painel"); trocarAba("operacoes");
+    if (ehAdmin() && eu.mfa) contarPendentes();
+  }
+
+  $("b-verificar").addEventListener("click", async () => {
+    msg("m-pendente", "");
+    await renovar();  // o token novo traz o grupo atualizado
+    try { eu = await api("GET", "/eu"); } catch (err) { return msg("m-pendente", err.message); }
+    if (ehOperador()) entrar(); else msg("m-pendente", "Ainda não aprovado. Tente novamente mais tarde.", "aviso");
+  });
+
+  // ---------------------------------------------------------------- abas
+  function trocarAba(nome) {
+    document.querySelectorAll(".aba").forEach(a => a.setAttribute("aria-selected", String(a.dataset.aba === nome)));
+    ["operacoes", "cadastros", "conta"].forEach(a => $("aba-" + a).hidden = a !== nome);
+    clearInterval(timer);
+    if (nome === "operacoes") { atualizar(); timer = setInterval(() => { if (!document.hidden) atualizar(); }, 10000); }
+    if (nome === "cadastros") carregarCadastros();
+  }
+  document.querySelectorAll(".aba").forEach(a => a.addEventListener("click", () => trocarAba(a.dataset.aba)));
+
+  // ---------------------------------------------------------------- operações
+  const ROTULO = { healthy: "saudável", unhealthy: "não saudável", initial: "iniciando", draining: "saindo", unused: "fora do ALB" };
+  function grafico(id, serie, max, limite) {
+    const g = $(id); g.querySelectorAll(".b").forEach(b => b.remove());
+    const valores = serie.map(p => p.v); const topo = max || Math.max(10, ...valores);
+    serie.forEach(p => {
+      const b = document.createElement("div");
+      b.className = "b" + (limite && p.v > limite ? " alto" : "");
+      b.style.height = Math.max(1, (p.v / topo) * 100) + "%";
+      b.title = hora(p.t) + " · " + p.v;
+      g.appendChild(b);
+    });
+  }
+
+  async function atualizar() {
+    let e;
+    try { e = await api("GET", "/estado"); } catch (err) { registrar("Falha ao ler estado: " + err.message, "falha"); return; }
+    const emServico = e.instancias.filter(i => i.ciclo === "InService").length;
+    $("m-site").textContent = e.saudaveis > 0 ? "Online" : "Fora do ar";
+    $("m-site").className = e.saudaveis > 0 ? "bom" : "ruim";
+    $("m-saudaveis").textContent = e.saudaveis;
+    $("m-saudaveis").className = e.saudaveis >= 2 ? "bom" : (e.saudaveis === 1 ? "medio" : "ruim");
+    $("m-servico").textContent = emServico + " / " + e.grupo.desejado;
+    $("g-min").textContent = e.grupo.min; $("g-max").textContent = e.grupo.max;
+    const cpu = e.metricas.cpu || [], req = e.metricas.req || [];
+    $("m-cpu").textContent = cpu.length ? Math.round(cpu[cpu.length - 1].v) + "%" : "-";
+    $("m-req").textContent = req.length ? Math.round(req[req.length - 1].v) : "-";
+    grafico("g-cpu", cpu, 100, 50); grafico("g-req", req, 0, 0);
+
+    const azs = [...new Set(["us-east-1a", "us-east-1b", ...e.instancias.map(i => i.az)])].sort();
+    $("azs").innerHTML = azs.map(az => {
+      const lista = e.instancias.filter(i => i.az === az).map(i => {
+        const est = ROTULO[i.saude_alb] ? i.saude_alb : "outro";
+        return '<div class="inst"><span class="estado e-' + esc(est) + '">' + esc(ROTULO[i.saude_alb] || i.saude_alb) + '</span>' +
+               '<code>' + esc(i.id) + '</code><small>' + esc(i.ciclo) + ' · ASG: ' + esc(i.saude_asg) + '</small></div>';
+      }).join("");
+      return '<div class="az"><h3>' + esc(az) + '</h3>' + (lista || '<small style="color:var(--suave)">nenhuma instância</small>') + '</div>';
+    }).join("");
+
+    const sel = $("sel-instancia"), atual = sel.value;
+    sel.innerHTML = '<option value="">Automática (uma saudável)</option>' + e.instancias.filter(i => i.ciclo === "InService")
+      .map(i => '<option value="' + esc(i.id) + '">' + esc(i.id + " (" + i.az + ")") + '</option>').join("");
+    sel.value = [...sel.options].some(o => o.value === atual) ? atual : "";
+
+    $("atividades").innerHTML = e.atividades.map(a =>
+      '<div><span class="t">' + esc(hora(a.inicio)) + '</span> <span class="' + (a.status === "Successful" ? "ok" : (a.status === "Failed" ? "falha" : "info")) + '">' +
+      esc(a.descricao) + '</span></div>').join("") || "sem atividades recentes";
+  }
+
+  async function executar(botao, titulo, texto, caminho, corpo) {
+    if (!(await confirmar(titulo, texto))) return;
+    botao.disabled = true;
+    try {
+      const r = await api("POST", caminho, corpo);
+      registrar(titulo + ": enviado para " + (r.instancias || []).join(", "), "ok");
+      setTimeout(atualizar, 3000);
+    } catch (err) { registrar(titulo + ": " + err.message, "falha"); }
+    finally { botao.disabled = false; }
+  }
+  $("b-estresse").addEventListener("click", (ev) => { const m = Number($("sel-minutos").value);
+    executar(ev.currentTarget, "Estressar CPU", "Todas as instâncias em serviço ficarão com a CPU a 100% por " + m + " min. O Auto Scaling deve criar novas instâncias em 3 a 6 minutos.", "/acoes/estresse", { minutos: m }); });
+  $("b-instancia").addEventListener("click", (ev) => { const id = $("sel-instancia").value;
+    executar(ev.currentTarget, "Derrubar instância", "O Nginx de " + (id || "uma instância saudável") + " será parado. O ALB a tira do tráfego e o Auto Scaling cria uma substituta.", "/acoes/derrubar-instancia", id ? { instancia: id } : {}); });
+  $("b-az").addEventListener("click", (ev) => { const az = $("sel-az").value;
+    executar(ev.currentTarget, "Derrubar AZ", "O Nginx de todas as instâncias em " + az + " será parado. O site deve seguir pela outra zona.", "/acoes/derrubar-az", { az }); });
+  $("b-restaurar").addEventListener("click", (ev) =>
+    executar(ev.currentTarget, "Restaurar tudo", "Encerra o estresse e religa o Nginx em todas as instâncias em serviço.", "/acoes/restaurar", {}));
+
+  // ---------------------------------------------------------------- cadastros (admin)
+  async function contarPendentes() {
+    try { const c = await api("GET", "/admin/cadastros"); const n = c.pendentes.length;
+      $("cont-pendentes").textContent = n; $("cont-pendentes").hidden = n === 0; } catch { /* sem MFA ou sem permissão */ }
+  }
+  async function carregarCadastros() {
+    msg("m-cadastros", "");
+    let c;
+    try { c = await api("GET", "/admin/cadastros"); } catch (err) { $("t-pendentes").innerHTML = ""; $("t-aprovados").innerHTML = ""; return msg("m-cadastros", err.message, "aviso"); }
+    $("cont-pendentes").textContent = c.pendentes.length; $("cont-pendentes").hidden = c.pendentes.length === 0;
+    $("t-pendentes").innerHTML = c.pendentes.map(u =>
+      '<tr><td>' + esc(u.nome) + '</td><td>' + esc(u.email) + '</td><td>' + (u.status === "CONFIRMED" ? "sim" : "ainda não") + '</td><td>' + esc(new Date(u.criado).toLocaleString("pt-BR")) + '</td>' +
+      '<td><div class="acoes-linha">' +
+      (u.status === "CONFIRMED" ? '<button type="button" class="primario" data-acao="aprovar" data-usuario="' + esc(u.username) + '" data-nome="' + esc(u.nome || u.email) + '">Aprovar</button>' : '') +
+      '<button type="button" class="perigo" data-acao="recusar" data-usuario="' + esc(u.username) + '" data-nome="' + esc(u.nome || u.email) + '">Recusar</button></div></td></tr>'
+    ).join("") || '<tr><td colspan="5" style="color:var(--suave)">Nenhum pedido pendente.</td></tr>';
+    $("t-aprovados").innerHTML = c.aprovados.map(u => {
+      const admin = u.grupos.includes("admins");
+      return '<tr><td>' + esc(u.nome) + '</td><td>' + esc(u.email) + '</td><td>' + (admin ? "administrador" : "operador") + '</td><td>' +
+        (admin ? '' : '<button type="button" class="perigo" data-acao="recusar" data-usuario="' + esc(u.username) + '" data-nome="' + esc(u.nome || u.email) + '">Remover acesso</button>') + '</td></tr>';
+    }).join("");
+  }
+  $("aba-cadastros").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button[data-acao]"); if (!b) return;
+    const aprovar = b.dataset.acao === "aprovar";
+    const ok = await confirmar(aprovar ? "Aprovar cadastro" : "Recusar / remover acesso",
+      (aprovar ? b.dataset.nome + " passará a poder executar os testes." : "A conta de " + b.dataset.nome + " será apagada."));
+    if (!ok) return;
+    b.disabled = true;
+    try { await api("POST", "/admin/" + b.dataset.acao, { username: b.dataset.usuario }); msg("m-cadastros", (aprovar ? "Aprovado: " : "Removido: ") + b.dataset.nome, "ok"); }
+    catch (err) { msg("m-cadastros", err.message); }
+    carregarCadastros();
+  });
+
+  // ---------------------------------------------------------------- MFA
+  $("b-mfa-iniciar").addEventListener("click", async () => {
+    msg("m-conta", "");
+    try {
+      const r = await cognito("AssociateSoftwareToken", { AccessToken: tokens.get().access });
+      $("mfa-segredo").textContent = r.SecretCode;
+      $("mfa-link").href = "otpauth://totp/" + encodeURIComponent("EscolaTech:" + eu.email) + "?secret=" + r.SecretCode + "&issuer=EscolaTech";
+      $("f-mfa-ativar").hidden = false; $("b-mfa-iniciar").hidden = true; $("mfa-confirma").focus();
+    } catch (err) { msg("m-conta", err.message); }
+  });
+  $("f-mfa-ativar").addEventListener("submit", async (e) => {
+    e.preventDefault(); msg("m-conta", "");
+    try {
+      const access = tokens.get().access;
+      await cognito("VerifySoftwareToken", { AccessToken: access, UserCode: $("mfa-confirma").value.trim(), FriendlyDeviceName: "celular" });
+      await cognito("SetUserMFAPreference", { AccessToken: access, SoftwareTokenMfaSettings: { Enabled: true, PreferredMfa: true } });
+      $("f-mfa-ativar").hidden = true; msg("m-conta", "MFA ativado! A partir do próximo login o código será pedido.", "ok");
+      eu = await api("GET", "/eu"); $("conta-mfa").textContent = "ativo"; $("aviso-mfa-admin").hidden = true;
+      if (ehAdmin()) contarPendentes();
+    } catch (err) { msg("m-conta", err.message); }
+  });
+
+  // ---------------------------------------------------------------- início
+  (function iniciar() {
+    $("link-dashboard").href = CFG.dashboardUrl || "#"; $("link-site").href = CFG.siteUrl || "#";
+    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (location.protocol !== "https:" && !local) {
+      $("aviso-texto").innerHTML = '<p>O login exige conexão segura (HTTPS). Use o painel no GitHub Pages:</p><p><a href="' + PAINEL_HTTPS + '">' + PAINEL_HTTPS + '</a></p>';
+      return mostrar("tela-aviso");
+    }
+    if (!CFG.apiUrl || !CFG.clientId) {
+      $("aviso-texto").innerHTML = '<p>O arquivo <code>config.js</code> ainda não foi preenchido.</p><p>Rode <code>terraform output -raw painel_config_js</code> e copie a saída para <code>admin/operacoes/config.js</code>.</p>';
+      return mostrar("tela-aviso");
+    }
+    if (tokens.get()) entrar(); else mostrar("tela-login");
+  })();
+  </script>
+</body>
+</html>
