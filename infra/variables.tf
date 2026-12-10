@@ -103,3 +103,22 @@ variable "site_pasta" {
   type        = string
   default     = "."
 }
+
+# ---------------------------------------------------------------- Painel de Operacoes (admin.tf)
+variable "admin_nome" {
+  description = "Nome exibido do administrador do painel (o e-mail vem de TF_VAR_email_alertas)"
+  type        = string
+  default     = "Jonata"
+}
+
+variable "origem_painel" {
+  description = "Origem (dominio) do painel no GitHub Pages; a API so aceita chamadas desta origem"
+  type        = string
+  default     = "https://jonshawty.github.io"
+}
+
+variable "estresse_max_minutos" {
+  description = "Tempo maximo de um estresse de CPU disparado pelo painel"
+  type        = number
+  default     = 10
+}

@@ -1,5 +1,6 @@
 # Terraform: arquivos gerados localmente, NUNCA vão para o Git
 .terraform/
+.build/
 *.tfstate
 *.tfstate.*
 *.tfplan

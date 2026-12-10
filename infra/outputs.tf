@@ -41,3 +41,29 @@ output "ami_mais_recente_disponivel" {
   description = "AMI mais nova do Amazon Linux 2023. Se for diferente da em uso, atualizar e uma decisao do grupo"
   value       = data.aws_ami.al2023.id
 }
+
+# ---------------------------------------------------------------- Painel de Operacoes
+output "painel_url" {
+  description = "Endereco do Painel de Operacoes (GitHub Pages)"
+  value       = local.painel_url
+}
+
+output "painel_api_url" {
+  description = "Endereco da API do painel"
+  value       = aws_apigatewayv2_api.admin.api_endpoint
+}
+
+# Conteudo do arquivo admin/operacoes/config.js (nenhum valor aqui e secreto)
+output "painel_config_js" {
+  description = "Copie para admin/operacoes/config.js no repositorio"
+  value       = <<-EOT
+    // Gerado por: terraform output -raw painel_config_js
+    window.TCC_CONFIG = {
+      regiao: "${var.regiao}",
+      apiUrl: "${aws_apigatewayv2_api.admin.api_endpoint}",
+      clientId: "${aws_cognito_user_pool_client.painel.id}",
+      siteUrl: "http://${aws_lb.web.dns_name}",
+      dashboardUrl: "https://${var.regiao}.console.aws.amazon.com/cloudwatch/home?region=${var.regiao}#dashboards/dashboard/${aws_cloudwatch_dashboard.principal.dashboard_name}"
+    };
+  EOT
+}

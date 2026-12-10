@@ -267,3 +267,56 @@ aws cloudwatch set-alarm-state --alarm-name tcc-cpu-alta \
 ```
 
 Em até 1 minuto chega o e-mail de alarme; no minuto seguinte o CloudWatch reavalia a métrica real e manda o "OK".
+
+---
+
+## 9. Painel de Operações — backend (`admin.tf`)
+
+Backend serverless que permite disparar os testes de resiliência por um painel web autenticado, sem dar nenhuma permissão extra aos servidores do site.
+
+```
+Painel (GitHub Pages) ─login─► Cognito ─token─► API Gateway (valida JWT) ─► Lambda tcc-admin
+                                                                             ├─ lê ASG, ALB, CloudWatch
+                                                                             └─ SSM nas EC2 tcc-web
+```
+
+| Recurso | Nome | Papel |
+|---|---|---|
+| User pool Cognito (plano Essentials) | `tcc-painel-operacoes` | Login por e-mail, cadastro com confirmação por código, MFA por app autenticador |
+| Grupos | `admins`, `operadores` | Sem grupo = pendente (não executa nada) |
+| Usuário administrador | e-mail de `TF_VAR_email_alertas` | Criado já no grupo `admins`; recebe senha temporária por e-mail |
+| Lambda | `tcc-admin` (Python 3.13) | Estado ao vivo, testes e aprovação de cadastros |
+| Role da Lambda | `tcc-admin-lambda-role` | Só `AWS-RunShellScript` em instâncias com `Name=tcc-web`; Cognito só neste pool |
+| API Gateway (HTTP) | `tcc-admin-api` | Autorizador JWT do Cognito; CORS só para `https://jonshawty.github.io`; 10 req/s |
+| Log group | `/aws/lambda/tcc-admin` | Auditoria (quem fez o quê), 7 dias |
+
+### Rotas e quem pode chamar
+
+| Rota | Pendente | Operador | Admin |
+|---|---|---|---|
+| `GET /eu` | ✅ | ✅ | ✅ |
+| `GET /estado` | ❌ | ✅ | ✅ |
+| `POST /acoes/estresse` · `derrubar-instancia` · `derrubar-az` · `restaurar` | ❌ | ✅ | ✅ |
+| `GET /admin/cadastros` · `POST /admin/aprovar` · `POST /admin/recusar` | ❌ | ❌ | ✅ com MFA ativo |
+
+Travas: o estresse tem no máximo 10 minutos; "derrubar instância/AZ" é recusado se o site ficaria sem nenhuma instância saudável; o admin não pode recusar a si mesmo nem outro admin.
+
+### Como aplicar
+
+```bash
+cd ~/tcc-escola-tech && git pull
+cd infra
+terraform init -upgrade      # baixa o provider "archive" (novo)
+terraform plan -out=painel.tfplan
+```
+
+Plano esperado: **`24 to add, 0 to change, 0 to destroy`** (15 recursos + 9 rotas da API). Qualquer mudança em Launch Template, ASG ou rede: **pare**.
+
+```bash
+terraform apply painel.tfplan
+terraform output -raw painel_config_js
+```
+
+1. Copie a saída do último comando para `admin/operacoes/config.js` no repositório (etapa C) e faça o commit.
+2. O `terraform init -upgrade` atualiza o `.terraform.lock.hcl` (entra o provider `archive`): versione o lock de novo, com o ponto no nome.
+3. O administrador recebe por e-mail a **senha temporária** do painel.

@@ -18,6 +18,11 @@ terraform {
       source  = "hashicorp/aws"
       version = ">= 6.0, < 7.0"
     }
+    # Empacota o código da Lambda do painel (admin.tf) em .zip
+    archive = {
+      source  = "hashicorp/archive"
+      version = ">= 2.4, < 3.0"
+    }
   }
 
   backend "s3" {
