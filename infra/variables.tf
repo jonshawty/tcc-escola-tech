@@ -18,6 +18,23 @@ variable "tipo_instancia" {
   default     = "t3.micro"
 }
 
+variable "ami_id" {
+  description = "AMI fixa das EC2 (Amazon Linux 2023 x86_64). Trocar so por decisao do grupo"
+  type        = string
+  default     = "ami-0f89c34c58de6af79" # a que esta rodando desde 09/12
+}
+
+# ---------------------------------------------------------------- Alertas
+variable "email_alertas" {
+  description = "E-mail que recebe os alarmes. NAO colocar aqui (repositorio publico): use export TF_VAR_email_alertas=... no CloudShell"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[^@ ]+@[^@ ]+\\.[^@ ]+$", var.email_alertas))
+    error_message = "Informe um e-mail valido em TF_VAR_email_alertas."
+  }
+}
+
 # ---------------------------------------------------------------- Auto Scaling (horario comercial)
 variable "asg_minimo" {
   description = "Minimo de instancias durante o dia (2 = uma em cada AZ, para resiliencia)"

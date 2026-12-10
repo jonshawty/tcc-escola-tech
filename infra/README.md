@@ -218,3 +218,52 @@ Apaga tudo o que está no state, inclusive a rede, o NAT e o Elastic IP, que sã
 | IMDSv2 obrigatório | Protege as credenciais da role contra SSRF | IMDSv1: vulnerável |
 | Session Manager em vez de SSH | Nenhuma porta de administração aberta, acesso auditado | SSH com key pair: porta 22 exposta e chave para guardar |
 | State no S3 com versionamento e lock | Ninguém perde o state, e dois applies simultâneos são bloqueados | State local: some se o CloudShell for limpo |
+
+---
+
+## 8. Fase 4 — Observabilidade (dashboard, alarmes e e-mail)
+
+Arquivo novo: `monitoring.tf`. Também nesta etapa, a AMI das EC2 passou a ser **fixa** (`var.ami_id`), para que uma imagem nova publicada pela AWS não troque as instâncias sem decisão do grupo.
+
+| Recurso | Nome | Para quê |
+|---|---|---|
+| Tópico SNS + inscrição | `tcc-alertas` | Manda os alarmes por e-mail |
+| Alarme | `tcc-instancia-doente` | Alguma EC2 falhou no `/health` por 2 min |
+| Alarme | `tcc-site-fora-do-ar` | Nenhuma EC2 saudável (crítico) |
+| Alarme | `tcc-erros-5xx` | 10+ erros 5xx do ALB em 5 min |
+| Alarme | `tcc-cpu-alta` | CPU média > 80% por 5 min (aviso de pico) |
+| Dashboard | `tcc-escola-tech` | CPU, instâncias, saúde, requisições, latência, erros e alarmes |
+
+Os alarmes **só avisam**. Quem escala o grupo continua sendo a política de CPU (alvo 50%). Não há alarme de "menos de 2 saudáveis" porque de madrugada o grupo fica com 1 instância de propósito.
+
+### Como aplicar
+
+O e-mail **não vai para o repositório** (ele é público). Defina-o no CloudShell:
+
+```bash
+echo 'export TF_VAR_email_alertas="SEU-EMAIL@exemplo.com"' >> ~/.bashrc
+source ~/.bashrc
+
+cd ~/tcc-escola-tech && git pull
+cd infra
+terraform init
+terraform plan -out=fase4.tfplan
+```
+
+Plano esperado: **`7 to add, 0 to change, 0 to destroy`** (tópico, inscrição, 4 alarmes, dashboard). Se aparecer mudança no Launch Template ou no ASG, **pare**: a AMI fixa não bateu.
+
+```bash
+terraform apply fase4.tfplan
+terraform output dashboard_url
+```
+
+Depois: abra o e-mail **"AWS Notification - Subscription Confirmation"** e clique em **Confirm subscription**. Sem isso os alertas não chegam.
+
+### Testar o e-mail sem derrubar nada
+
+```bash
+aws cloudwatch set-alarm-state --alarm-name tcc-cpu-alta \
+  --state-value ALARM --state-reason "Teste do aviso por e-mail"
+```
+
+Em até 1 minuto chega o e-mail de alarme; no minuto seguinte o CloudWatch reavalia a métrica real e manda o "OK".

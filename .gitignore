@@ -18,6 +18,8 @@ override.tf.json
 
 # Saídas dos scripts (contêm IDs da conta; ficam fora do repositório)
 inventario-*.txt
+validacao-*.txt
+evidencias-*.txt
 
 # Sistema
 .DS_Store

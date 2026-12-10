@@ -15,9 +15,16 @@
 # as instâncias aos poucos (instance refresh, em asg.tf), sem derrubar o site.
 # =============================================================================
 
-# Busca a imagem (AMI) mais recente do Amazon Linux 2023 publicada pela AWS.
-# Observação: quando a AWS publicar uma imagem nova, o próximo "apply" cria uma
-# versão nova do template e as instâncias são trocadas aos poucos.
+# AMI (imagem do sistema) FIXA, definida em var.ami_id.
+#
+# Antes o código usava sempre "a mais recente" do Amazon Linux 2023. Em 10/12 a
+# AWS publicou uma imagem nova e o "terraform plan" passou a querer trocar as
+# instâncias sozinho. Para que nada mude sem decisão do grupo (code freeze e
+# testes), a imagem agora é fixa. Para atualizar: veja a saída
+# "ami_mais_recente_disponivel", troque var.ami_id e rode plan/apply — o
+# instance refresh troca as instâncias aos poucos, sem derrubar o site.
+#
+# Esta busca continua aqui só para INFORMAR qual é a imagem mais nova.
 data "aws_ami" "al2023" {
   most_recent = true
   owners      = ["amazon"]
@@ -37,7 +44,7 @@ resource "aws_launch_template" "web" {
   name        = "tcc-lt-web"
   description = "Servidor web do site Escola Tech (Nginx)"
 
-  image_id               = data.aws_ami.al2023.id
+  image_id               = var.ami_id
   instance_type          = var.tipo_instancia
   vpc_security_group_ids = [aws_security_group.ec2.id]
 
